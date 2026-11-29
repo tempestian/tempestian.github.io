@@ -2,9 +2,13 @@
   "steamId": "76561199415059525",
   "personaName": "Tempestian",
   "avatar": "https://avatars.fastly.steamstatic.com/8f9816f51d7293088a0e21ef2fc1f6290577bc43_full.jpg",
-  "onlineState": "offline",
-  "stateMessage": "Offline",
-  "inGame": null,
+  "onlineState": "in-game",
+  "stateMessage": "Oyunda: Persona 3 Reload",
+  "inGame": {
+    "name": "Persona 3 Reload",
+    "appid": "2161700",
+    "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/2161700/header.jpg"
+  },
   "recentGames": [
     {
       "appid": "2161700",
@@ -23,5 +27,5 @@
     }
   ],
   "profileUrl": "https://steamcommunity.com/profiles/76561199415059525/",
-  "updatedAt": "2026-11-29T02:31:45.987Z"
+  "updatedAt": "2026-11-29T11:01:51.707Z"
 }

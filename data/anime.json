@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updated": "2026-11-27",
+  "updated": "2026-11-29",
   "source": "site-first:relations_only",
   "statsConfig": {
     "animeCountRule": "completed_season_or_movie",
@@ -2212,7 +2212,7 @@
           "name": "MONOGATARI Series: OFF & MONSTER Season Wazamonogatari: Karen Ogre",
           "kind": "other",
           "format": null,
-          "episodes": 0,
+          "episodes": 1,
           "watched": 0,
           "status": "NONE",
           "release": "NOT_YET_RELEASED",

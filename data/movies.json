@@ -187,20 +187,18 @@
     {
       "id": "imdb-tt0120903",
       "title": "X-Men",
-      "url": "www.imdb.com/title/tt0120903/",
+      "url": "https://www.imdb.com/title/tt0120903/",
       "firstSeasonUrl": "",
       "status": "completed",
       "score": 7.6,
       "genres": [
-        "Animasyon",
-        "Short",
-        "Fantastik",
+        "Bilim Kurgu",
+        "Macera",
         "Aksiyon"
       ],
       "customGenres": [
-        "Animasyon",
-        "Short",
-        "Fantastik",
+        "Bilim Kurgu",
+        "Macera",
         "Aksiyon"
       ],
       "image": "https://m.media-amazon.com/images/M/MV5BNzNjZjQwOTAtNWQ3NC00MmJlLThlZDEtZmUyMWQ3NmE4Y2Y5XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
@@ -216,15 +214,15 @@
       ],
       "parts": [
         {
-          "id": "tt14920216",
-          "name": "Xmen: Contest of Champions Part 2",
+          "id": "tt0120903",
+          "name": "X-Men",
           "kind": "movie",
           "format": "MOVIE",
           "episodes": 1,
           "watched": 1,
           "status": "COMPLETED",
           "release": "FINISHED",
-          "year": 2020
+          "year": 2000
         }
       ],
       "subScores": {

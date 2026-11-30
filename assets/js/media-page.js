@@ -321,6 +321,7 @@ function renderTierBoard(visibleNodes) {
     head.style.setProperty('--tier-fg', t.fg);
     head.append(h('span', 'tier-letter', t.key), h('span', 'tier-name', t.name), h('span', 'tier-cnt', t.items.length + ' yapım'));
     const body = h('div', 'tier-items');
+    let cardCount = 0;
     for (const n of t.items) {
       const card = h('button', 'tier-card');
       card.type = 'button';
@@ -329,9 +330,21 @@ function renderTierBoard(visibleNodes) {
       const pWrap = h('div', 'tier-card-poster');
       if (n.it.image) {
         const im = h('img');
-        im.src = big(n.it.image);
+        const origSrc = n.it.image;
+        const largeSrc = big(origSrc);
+        im.src = largeSrc;
         im.alt = '';
-        im.loading = 'lazy';
+        im.loading = cardCount++ < 18 ? 'eager' : 'lazy';
+        im.decoding = 'async';
+        im.onerror = () => {
+          if (im.dataset.fb !== '1' && origSrc && origSrc !== largeSrc) {
+            im.dataset.fb = '1';
+            im.src = origSrc;
+            return;
+          }
+          im.onerror = null;
+          im.remove();
+        };
         pWrap.append(im);
       }
       if (n.sc) pWrap.append(h('span', 'tier-card-sc', '★ ' + n.sc));
@@ -920,7 +933,11 @@ function renderTierBoard(visibleNodes) {
       if (opener && opener.focus) opener.focus({ preventScroll: true }); opener = null;
     }
   }
-  function openSheet(id, viaClick) { pushed = !!viaClick; location.hash = id; }
+  function openSheet(id, viaClick) {
+    pushed = !!viaClick;
+    if (hashId() === id) syncSheet();
+    else location.hash = id;
+  }
   function closeSheet() {
     UI.hideAmbientGlow();
     if (pushed) history.back();

@@ -177,6 +177,7 @@
     }
     const sortedCats = Object.keys(catCounts).sort((a, b) => catCounts[b] - catCounts[a] || a.localeCompare(b, 'tr'));
     for (const c of sortedCats) {
+      if (forkCount > 0 && (c.toLowerCase() === 'fork' || c.toLowerCase() === 'forklar')) continue;
       addChip(c, c, catCounts[c]);
     }
   }

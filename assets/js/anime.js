@@ -245,6 +245,7 @@ function renderTierBoard(visibleNodes) {
   }
   const fr = document.createDocumentFragment();
   let tierIdx = 0;
+  let cardCount = 0;
   for (const t of tiers) {
     if (!t.items.length) continue;
     const row = h('div', 'tier-row');
@@ -262,9 +263,21 @@ function renderTierBoard(visibleNodes) {
       const pWrap = h('div', 'tier-card-poster');
       if (n.it.image) {
         const im = h('img');
-        im.src = big(n.it.image);
+        const origSrc = n.it.image;
+        const largeSrc = big(origSrc);
+        im.src = largeSrc;
         im.alt = '';
-        im.loading = 'lazy';
+        im.loading = cardCount++ < 18 ? 'eager' : 'lazy';
+        im.decoding = 'async';
+        im.onerror = () => {
+          if (im.dataset.fb !== '1' && origSrc && origSrc !== largeSrc) {
+            im.dataset.fb = '1';
+            im.src = origSrc;
+            return;
+          }
+          im.onerror = null;
+          im.remove();
+        };
         pWrap.append(im);
       }
       if (n.sc) pWrap.append(h('span', 'tier-card-sc', '★ ' + n.sc));

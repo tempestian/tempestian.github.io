@@ -170,9 +170,12 @@
       mount.appendChild(jumpBar);
     }
 
+    const track = document.createElement('div');
+    track.className = 'timeline-track';
     const spine = document.createElement('div');
     spine.className = 'timeline-spine';
-    mount.appendChild(spine);
+    track.appendChild(spine);
+    mount.appendChild(track);
 
     let globalIndex = 0;
 
@@ -221,18 +224,19 @@
         const itemEl = document.createElement('div');
         itemEl.className = `timeline-item ${sideClass} ${it.favorite ? 'is-fav' : ''}`;
 
-        let coverUrl = '../assets/img/icon-512.png';
+        let origUrl = '../assets/img/icon-512.png';
         if (it.image) {
           if (it.image.startsWith('http')) {
-            coverUrl = it.image.replace('/cover/medium/', '/cover/large/');
+            origUrl = it.image;
           } else if (it.image.startsWith('/')) {
-            coverUrl = '..' + it.image;
+            origUrl = '..' + it.image;
           } else if (it.image.startsWith('../')) {
-            coverUrl = it.image;
+            origUrl = it.image;
           } else {
-            coverUrl = '../' + it.image;
+            origUrl = '../' + it.image;
           }
         }
+        const coverUrl = origUrl.startsWith('http') ? origUrl.replace('/cover/medium/', '/cover/large/') : origUrl;
         const targetUrl = `../${it.sectionMeta.path}#${encodeURIComponent(it.id)}`;
         const statusText = STATUS_LABELS[it.status] || it.status;
         const actionLabel = (it.section === 'book' || it.section === 'manga') ? 'Okuma' : 'İzleme';
@@ -242,7 +246,7 @@
         itemEl.innerHTML = `
           <div class="timeline-node-dot" aria-hidden="true"></div>
           <a class="timeline-card glass sq" href="${targetUrl}" title="${esc(it.title)}">
-            <img class="timeline-thumb" src="${esc(coverUrl)}" alt="${esc(it.title)}" loading="lazy">
+            <img class="timeline-thumb" src="${esc(coverUrl)}" data-orig="${esc(origUrl)}" alt="${esc(it.title)}" loading="lazy" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';if(this.dataset.orig&&this.dataset.orig!==this.src){this.src=this.dataset.orig;return;}}this.onerror=null;this.src='../assets/img/icon-512.png';">
             <div class="timeline-info">
               <div class="timeline-meta-top">
                 <span class="timeline-cat-pill">${it.sectionMeta.icon} ${it.sectionMeta.label}</span>
@@ -273,13 +277,18 @@
       }
 
       grpEl.appendChild(listEl);
-      mount.appendChild(grpEl);
+      track.appendChild(grpEl);
     }
   }
 
   async function initTimeline() {
     const root = $('#timelineApp');
     if (!root) return;
+
+    const mount = $('#timelineMount');
+    if (mount) {
+      mount.innerHTML = `<div class="empty-stats-card glass sq" style="margin-top:24px"><div class="empty-stats-icon">⏳</div><h2>Zaman Tüneli Yükleniyor...</h2><p>Arşiv verileri hazırlanıyor.</p></div>`;
+    }
 
     allMediaItems = await loadAllMedia();
 

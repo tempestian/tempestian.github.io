@@ -27,7 +27,6 @@
     book: '<path d="M2.5 5.5A2.5 2.5 0 0 1 5 3h5.5A1.5 1.5 0 0 1 12 4.5v15a1.5 1.5 0 0 0-1.5-1.5H5a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M21.5 5.5A2.5 2.5 0 0 0 19 3h-5.5A1.5 1.5 0 0 0 12 4.5v15a1.5 1.5 0 0 1 1.5-1.5H19a2.5 2.5 0 0 0 2.5-2.5z"/>',
     movie: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
     series: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 2.8 4 4.2 4-4.2"/><polygon points="10.2 10.8 14.8 13.5 10.2 16.2" fill="currentColor"/>',
-    guide: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7.5 9.5 3 2.5-3 2.5"/><path d="M12.5 14.5h4.5"/>',
     code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     sparkle: '<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
@@ -440,7 +439,6 @@
       {
         title: 'Üretim & Analiz',
         items: [
-          { id: 'guide', label: 'Rehberler', path: 'rehber/', icon: 'guide' },
           { id: 'project', label: 'Projeler', path: 'projeler/', icon: 'code' },
           { id: 'timeline', label: 'Zaman Tüneli', path: 'zaman-tuneli/', icon: 'clock' },
           { id: 'stats', label: 'İstatistikler', path: 'istatistik/', icon: 'chart' }
@@ -459,7 +457,6 @@
       if (id === 'movie' && cur === 'film') return true;
       if (id === 'series' && cur === 'dizi') return true;
       if (id === 'book' && cur === 'kitap') return true;
-      if (id === 'guide' && cur === 'rehber') return true;
       if (id === 'special-book' && (cur === 'special-book' || cur === 'kitap-ozel')) return true;
       return false;
     };
@@ -496,7 +493,7 @@
 
         <button class="neo-search-bar" id="searchTrigger" type="button" aria-label="Hızlı Arama" title="Tüm Arşivde Ara (/ veya Ctrl+K)">
           <span class="neo-search-ic">${icon('search')}</span>
-          <span class="neo-search-placeholder">Anime, film, dizi, kitap, rehber ara...</span>
+          <span class="neo-search-placeholder">Anime, film, dizi, kitap, proje ara...</span>
           <kbd>/</kbd>
         </button>
 
@@ -541,7 +538,7 @@
               <div class="sidebar-group-lbl">${grp.title}</div>
               <nav class="sidebar-nav">
                 ${grp.items.map(it => `
-                  <a class="sidebar-link${isNavActive(it.id) ? ' active' : ''}" href="${root}${it.path}" data-nav="${it.id}">
+                  <a class="sidebar-link${isNavActive(it.id) ? ' active' : ''}" href="${root}${it.path || './'}" data-nav="${it.id}">
                     <span class="sb-ic">${icon(it.icon)}</span>
                     <span class="sb-txt">${it.label}</span>
                   </a>
@@ -556,7 +553,7 @@
               <span class="sb-ic">🎡</span>
               <span class="sb-txt">Ne İzlemeliyim?</span>
             </button>
-            <a class="sidebar-link" href="${root}tensura-izleme-sirasi/">
+            <a class="sidebar-link${location.pathname.includes('tensura-izleme-sirasi') ? ' active' : ''}" href="${root}tensura-izleme-sirasi/">
               <span class="sb-ic">${icon('sparkle')}</span>
               <span class="sb-txt">Tensura Sırası</span>
             </a>
@@ -686,7 +683,7 @@
       mobStrip.setAttribute('aria-label', 'Bölümler');
       const allMobileItems = [...navGroups[0].items, ...navGroups[1].items];
       mobStrip.innerHTML = allMobileItems.map(it => `
-        <a class="mob-strip-pill${isNavActive(it.id) ? ' active' : ''}" href="${root}${it.path}">${it.label}</a>
+        <a class="mob-strip-pill${isNavActive(it.id) ? ' active' : ''}" href="${root}${it.path || './'}">${it.label}</a>
       `).join('');
       if (bar) {
         bar.after(mobStrip);
@@ -744,6 +741,15 @@
         if (workspace.classList.contains('aside-open') &&
             !aside.contains(e.target) &&
             !asideBtn?.contains(e.target)) {
+          workspace.classList.remove('aside-open');
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 940) {
+          workspace.classList.remove('sidebar-mobile-open');
+        }
+        if (window.innerWidth > 1280) {
           workspace.classList.remove('aside-open');
         }
       });
@@ -1700,6 +1706,7 @@
 
     let modal = document.getElementById('wheelModal');
     if (modal) modal.remove();
+    if (typeof window.closeCommandPalette === 'function') window.closeCommandPalette();
 
     modal = el('div', 'wheel-modal-backdrop');
     modal.id = 'wheelModal';
@@ -1918,36 +1925,16 @@
     sec.hidden = false;
   }
 
-  function renderHomeGuidesAndProjects(guideList, projectList) {
+  function renderHomeProjects(projectList) {
     const wrap = document.getElementById('homeLiveColumns');
-    const gBox = document.getElementById('homeGuidesList');
     const pBox = document.getElementById('homeProjectsList');
-    if (!wrap || !gBox || !pBox) return;
-
-    const topGuides = [...(guideList || [])]
-      .sort((a, b) => (Number(Boolean(b.favorite)) - Number(Boolean(a.favorite))) || (b.addedAt || '').localeCompare(a.addedAt || ''))
-      .slice(0, 3);
+    if (!wrap || !pBox) return;
 
     const topProjects = [...(projectList || [])]
       .sort((a, b) => (Number(Boolean(b.favorite)) - Number(Boolean(a.favorite))) || (b.addedAt || '').localeCompare(a.addedAt || ''))
       .slice(0, 3);
 
-    if (!topGuides.length && !topProjects.length) return;
-
-    gBox.innerHTML = topGuides.map(g => {
-      const cat = (Array.isArray(g.customGenres) && g.customGenres[0]) || (Array.isArray(g.genres) && g.genres[0]) || 'GNU/Linux';
-      const dt = (g.addedAt && window.formatHybridDate) ? window.formatHybridDate(g.addedAt) : (g.addedAt || '');
-      return `
-        <a class="home-preview-card" href="${esc(g.url || 'rehber/')}" target="_blank" rel="noopener">
-          <div class="hp-top">
-            <span class="tag${g.favorite ? ' tag-active' : ''}">${esc(cat)}</span>
-            <span class="hp-meta">${esc(dt)}</span>
-          </div>
-          <h3 class="hp-title">${esc(g.title)}</h3>
-          <span class="hp-link">Technopat Sosyal ↗</span>
-        </a>
-      `;
-    }).join('');
+    if (!topProjects.length) return;
 
     pBox.innerHTML = topProjects.map(p => {
       const lang = p.language || 'Linux';
@@ -2008,39 +1995,56 @@
     const searchWrap = qInp && qInp.closest('.search');
     if (!qInp || !searchWrap || searchWrap.querySelector('.local-search-clear')) return;
 
+    const existingClear = searchWrap.querySelector('.search-clear-btn, #qClearBtn');
     const countBadge = el('span', 'local-search-count');
     countBadge.hidden = true;
-    const clearBtn = el('button', 'search-clear local-search-clear', '✕');
-    clearBtn.type = 'button';
-    clearBtn.title = 'Aramayı Temizle';
-    clearBtn.setAttribute('aria-label', 'Aramayı Temizle');
 
-    searchWrap.append(countBadge, clearBtn);
+    let clearBtn = existingClear;
+    if (!clearBtn) {
+      clearBtn = el('button', 'search-clear local-search-clear', '✕');
+      clearBtn.type = 'button';
+      clearBtn.title = 'Aramayı Temizle';
+      clearBtn.setAttribute('aria-label', 'Aramayı Temizle');
+      searchWrap.append(countBadge, clearBtn);
+      clearBtn.onclick = e => {
+        e.preventDefault();
+        qInp.value = '';
+        qInp.dispatchEvent(new Event('input', { bubbles: true }));
+        qInp.focus();
+        updateSearchHUD();
+      };
+    } else {
+      clearBtn.classList.add('local-search-clear');
+      searchWrap.insertBefore(countBadge, clearBtn);
+    }
 
-    const updateSearchHUD = () => {
+    const listEl = document.getElementById('list') || document.getElementById('projectList');
+    const syncCountBadge = () => {
       const val = (qInp.value || '').trim();
-      clearBtn.classList.toggle('on', val.length > 0);
+      if (!existingClear) clearBtn.classList.toggle('on', val.length > 0);
       if (!val) {
         countBadge.hidden = true;
         return;
       }
-      setTimeout(() => {
-        const listEl = document.getElementById('list') || document.getElementById('guideList') || document.getElementById('projectList');
-        if (!listEl) return;
-        const visibleCount = [...listEl.children].filter(li => !li.hidden).length;
-        countBadge.textContent = `${visibleCount} sonuç`;
-        countBadge.hidden = false;
-      }, 30);
+      if (!listEl) return;
+      const visibleCount = [...listEl.children].filter(li => !li.hidden).length;
+      countBadge.textContent = `${visibleCount} sonuç`;
+      countBadge.hidden = false;
     };
 
-    qInp.addEventListener('input', updateSearchHUD);
-    clearBtn.onclick = e => {
-      e.preventDefault();
-      qInp.value = '';
-      qInp.dispatchEvent(new Event('input', { bubbles: true }));
-      qInp.focus();
-      updateSearchHUD();
+    const updateSearchHUD = () => {
+      syncCountBadge();
+      setTimeout(syncCountBadge, 180);
     };
+
+    if (listEl && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => {
+        if ((qInp.value || '').trim()) syncCountBadge();
+      });
+      obs.observe(listEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    }
+
+    qInp.addEventListener('input', updateSearchHUD);
   }
 
   // ============================================================================
@@ -2156,7 +2160,6 @@
   let cachedSeriesData = null;
   let cachedBooksData = null;
   let cachedMangaData = null;
-  let cachedGuidesData = null;
   let cachedProjectsData = null;
   let cmdActiveIndex = -1;
 
@@ -2171,7 +2174,7 @@
       <div class="cmd-palette-modal" role="dialog" aria-modal="true" aria-label="Hızlı Arama">
         <div class="cmd-palette-head">
           <span class="cmd-search-ic">${icon('search')}</span>
-          <input type="text" class="cmd-palette-input" id="cmdInput" placeholder="Anime, film, dizi, kitap, manga, rehber veya proje ara..." autocomplete="off" spellcheck="false" />
+          <input type="text" class="cmd-palette-input" id="cmdInput" placeholder="Anime, film, dizi, kitap, manga veya proje ara..." autocomplete="off" spellcheck="false" />
           <span class="cmd-kbd-badge">ESC</span>
           <button type="button" class="cmd-close-btn" id="cmdClose" aria-label="Kapat">${icon('close')}</button>
         </div>
@@ -2196,7 +2199,6 @@
       { id: 'series', title: 'Dizi', desc: 'Dizi arşivi', path: 'dizi/', badge: 'Arşiv' },
       { id: 'book', title: 'Kitap', desc: 'Kitaplık', path: 'kitap/', badge: 'Arşiv' },
       { id: 'manga', title: 'Manga', desc: 'Okuma listesi', path: 'manga/', badge: 'Arşiv' },
-      { id: 'guide', title: 'Rehber', desc: 'Technopat GNU/Linux rehberleri', path: 'rehber/', badge: 'Rehber' },
       { id: 'project', title: 'Projeler', desc: 'Açık kaynak depolar', path: 'projeler/', badge: 'GitHub' },
       { id: 'timeline', title: 'Zaman Tüneli', desc: 'Kronolojik akış', path: 'zaman-tuneli/', badge: 'Akış' },
       { id: 'stats', title: 'İstatistikler', desc: 'Tüm arşiv özeti ve grafikler', path: 'istatistik/', badge: 'Metrik' },
@@ -2210,7 +2212,6 @@
       if (!cachedSeriesData) loaders.push(fetch(root + 'data/series.json').then(r => r.ok ? r.json() : null).then(j => { cachedSeriesData = (j && (j.items || j.series)) || []; }).catch(() => { cachedSeriesData = []; }));
       if (!cachedBooksData) loaders.push(fetch(root + 'data/books.json').then(r => r.ok ? r.json() : null).then(j => { cachedBooksData = (j && (j.items || j.books)) || []; }).catch(() => { cachedBooksData = []; }));
       if (!cachedMangaData) loaders.push(fetch(root + 'data/manga.json').then(r => r.ok ? r.json() : null).then(j => { cachedMangaData = (j && (j.items || j.manga)) || []; }).catch(() => { cachedMangaData = []; }));
-      if (!cachedGuidesData) loaders.push(fetch(root + 'data/guides.json').then(r => r.ok ? r.json() : null).then(j => { cachedGuidesData = (j && (j.items || j.guides)) || []; }).catch(() => { cachedGuidesData = []; }));
       if (!cachedProjectsData) loaders.push(fetch(root + 'data/projects.json').then(r => r.ok ? r.json() : null).then(j => { cachedProjectsData = (j && (j.items || j.projects)) || []; }).catch(() => { cachedProjectsData = []; }));
       await Promise.all(loaders);
     }
@@ -2238,7 +2239,7 @@
         }
       ];
 
-      let matchedSections = [], matchedAnime = [], matchedMovies = [], matchedSeries = [], matchedBooks = [], matchedManga = [], matchedGuides = [], matchedProjects = [], matchedActions = [];
+      let matchedSections = [], matchedAnime = [], matchedMovies = [], matchedSeries = [], matchedBooks = [], matchedManga = [], matchedProjects = [], matchedActions = [];
       if (!trimmed) {
         matchedSections = defaultSections.slice(0, 6);
         matchedAnime = (cachedAnimeData || []).filter(a => a.favorite || (a.score && a.score >= 9.5)).slice(0, 4);
@@ -2250,11 +2251,10 @@
         matchedSeries = (cachedSeriesData || []).filter(s => matchesText(s.title, trimmed) || matchesText(s.network, trimmed)).slice(0, 4);
         matchedBooks = (cachedBooksData || []).filter(b => matchesText(b.title, trimmed) || matchesText(b.author, trimmed)).slice(0, 4);
         matchedManga = (cachedMangaData || []).filter(m => matchesText(m.title, trimmed) || matchesText(m.author, trimmed)).slice(0, 4);
-        matchedGuides = (cachedGuidesData || []).filter(g => matchesText(g.title, trimmed) || matchesText(g.forumSection, trimmed)).slice(0, 5);
         matchedProjects = (cachedProjectsData || []).filter(p => matchesText(p.title, trimmed) || matchesText(p.name, trimmed) || matchesText(p.description, trimmed)).slice(0, 3);
       }
 
-      const totalFound = matchedActions.length + matchedSections.length + matchedAnime.length + matchedMovies.length + matchedSeries.length + matchedBooks.length + matchedManga.length + matchedGuides.length + matchedProjects.length;
+      const totalFound = matchedActions.length + matchedSections.length + matchedAnime.length + matchedMovies.length + matchedSeries.length + matchedBooks.length + matchedManga.length + matchedProjects.length;
       if (!totalFound) {
         resultsContainer.append(el('div', 'cmd-empty', `"${trimmed}" için sonuç bulunamadı.`));
         return;
@@ -2296,15 +2296,6 @@
       addGroup('Diziler', matchedSeries, s => renderMediaCmdItem(s, 'series', 'dizi/', 'series', [s.network, s.year].filter(Boolean).join(' · ') || 'Dizi'));
       addGroup('Kitaplar', matchedBooks, b => renderMediaCmdItem(b, 'book', 'kitap/', 'book', b.author || 'Kitap'));
       addGroup('Mangalar', matchedManga, m => renderMediaCmdItem(m, 'manga', 'manga/', 'manga', m.author || 'Manga'));
-
-      addGroup('Rehberler', matchedGuides, g => {
-        const item = el('a', 'cmd-item');
-        item.href = g.url || (root + 'rehber/');
-        if (g.url && g.url.startsWith('http')) { item.target = '_blank'; item.rel = 'noopener'; }
-        item.innerHTML = `<div class="cmd-item-left"><span class="cmd-item-ic">${icon('guide')}</span><div class="cmd-item-info"><span class="cmd-item-title">${esc(g.title)}</span><span class="cmd-item-desc">${esc(g.forumSection || 'Technopat Sosyal')}</span></div></div><span class="cmd-item-badge">Rehber</span>`;
-        item.onclick = () => window.closeCommandPalette();
-        return item;
-      });
 
       addGroup('Projeler', matchedProjects, p => {
         const item = el('a', 'cmd-item');
@@ -2536,13 +2527,12 @@
       }
 
       if (cur === 'home') {
-        const [animeJson, moviesJson, seriesJson, booksJson, mangaJson, guidesJson, projectsJson] = await Promise.all([
+        const [animeJson, moviesJson, seriesJson, booksJson, mangaJson, projectsJson] = await Promise.all([
           fetch(root + 'data/anime.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(root + 'data/movies.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(root + 'data/series.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(root + 'data/books.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(root + 'data/manga.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch(root + 'data/guides.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(root + 'data/projects.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
 
@@ -2577,17 +2567,12 @@
           wheelBtn.onclick = () => openWhatToWatchWheel(activePool);
         }
 
-        const guideList = (guidesJson && (guidesJson.items || guidesJson.guides)) || [];
-        cachedGuidesData = guideList;
-        const gs = document.getElementById('hubGuideSub');
-        if (gs && guideList.length) gs.textContent = `${guideList.length} teknik rehber · GNU/Linux & Donanım`;
-
         const projectList = (projectsJson && (projectsJson.items || projectsJson.projects)) || [];
         cachedProjectsData = projectList;
         const ps = document.getElementById('hubProjectSub');
         if (ps && projectList.length) ps.textContent = `${projectList.length} açık kaynak proje · GitHub`;
 
-        renderHomeGuidesAndProjects(guideList, projectList);
+        renderHomeProjects(projectList);
       }
     } catch (e) {
       console.warn('Bootstrap error:', e);

@@ -167,9 +167,12 @@
   margin: 0 auto;
   padding: 8px 0 48px;
 }
+.timeline-track {
+  position: relative;
+}
 .timeline-spine {
   position: absolute;
-  top: 76px;
+  top: 14px;
   bottom: 24px;
   left: 20px;
   width: 2px;

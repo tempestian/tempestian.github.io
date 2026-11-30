@@ -189,7 +189,7 @@
     const heroEl = document.createElement('div');
     heroEl.className = 'stats-hero';
     heroEl.innerHTML = `
-      <div class="stats-badge">${cfg.icon} ${cfg.label.toUpperCase()} ANALİZİ</div>
+      <div class="stats-badge">${cfg.icon} ${cfg.label.toLocaleUpperCase('tr-TR')} ANALİZİ</div>
       <h1>${cfg.title}</h1>
       <p class="sub">${sectionKey === 'overview' ? 'Bayram Tempestian kişisel medya arşivinin (Anime, Film, Dizi, Kitap ve Manga) birleştirilmiş genel veri analizi.' : `Bayram Tempestian kişisel ${cfg.label.toLowerCase()} arşivi puanlama, süre, tür ve durum dağılımı analizi.`}</p>
     `;
@@ -334,14 +334,14 @@
       }
 
       // Alt birim (bölüm, sayfa vs.)
-      if (isAnime) {
-        if (Array.isArray(it.parts)) {
-          for (const p of it.parts) {
-            totalUnits += (p.watched || (p.status === 'COMPLETED' ? (p.episodes || 1) : 0));
-          }
+      if (Array.isArray(it.parts) && it.parts.length) {
+        for (const p of it.parts) {
+          totalUnits += (p.watched || (p.status === 'COMPLETED' ? (p.episodes || 1) : 0));
         }
       } else if (it.episodes || it.pages || it.chapters) {
         totalUnits += (it.pages || it.chapters || it.episodes || 0);
+      } else if (sectionKey === 'movie' && (it.status === 'completed' || it.status === 'watching')) {
+        totalUnits += 1;
       }
     }
 
@@ -506,7 +506,8 @@
         </div>
         <div class="fame-grid">
           ${hallOfFame.map(item => {
-            const targetAppUrl = `${rootPath}${cfg.appPath}#${encodeURIComponent(item.id)}`;
+            const itemAppPath = (item._secId && SECTION_CONFIGS[item._secId] && SECTION_CONFIGS[item._secId].appPath) || cfg.appPath;
+            const targetAppUrl = `${rootPath}${itemAppPath}#${encodeURIComponent(item.id)}`;
             const cover = item.image
               ? (item.image.startsWith('http') ? item.image.replace('/cover/medium/', '/cover/large/') : (item.image.startsWith('/') ? item.image : rootPath + item.image))
               : `${rootPath}assets/img/icon-512.png`;

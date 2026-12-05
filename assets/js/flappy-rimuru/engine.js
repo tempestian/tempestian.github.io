@@ -28,6 +28,9 @@
 
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const PAUSE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+  const PLAY_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
+
   // DOM Elements
   const els = {
     scoreVal: document.getElementById('frScoreVal'),
@@ -37,6 +40,7 @@
     biomeName: document.getElementById('frBiomeName'),
     biomeDot: document.getElementById('frBiomeDot'),
     speedVal: document.getElementById('frSpeedVal'),
+    nextTrackBtn: document.getElementById('frNextTrackBtn'),
     audioBtn: document.getElementById('frAudioBtn'),
     audioIcon: document.getElementById('frAudioIcon'),
     pauseBtn: document.getElementById('frPauseBtn'),
@@ -123,6 +127,10 @@
 
     if (els.pauseBtn) {
       els.pauseBtn.disabled = nextState !== FR.STATES.PLAYING && nextState !== FR.STATES.PAUSED;
+      const isPaused = nextState === FR.STATES.PAUSED;
+      els.pauseBtn.innerHTML = isPaused ? PLAY_SVG : PAUSE_SVG;
+      els.pauseBtn.title = isPaused ? 'Devam Et (P)' : 'Duraklat (P)';
+      els.pauseBtn.setAttribute('aria-label', isPaused ? 'Devam Et (P)' : 'Duraklat (P)');
     }
   }
 
@@ -192,11 +200,11 @@
   function togglePause() {
     if (gameState === FR.STATES.PLAYING) {
       setState(FR.STATES.PAUSED);
-      audio.setMusicDuck(true);
+      audio.setPaused(true);
     } else if (gameState === FR.STATES.PAUSED) {
       lastFrameTs = performance.now();
       setState(FR.STATES.PLAYING);
-      audio.setMusicDuck(false);
+      audio.setPaused(false);
     }
   }
 
@@ -341,6 +349,12 @@
     });
   }
   document.addEventListener('themechange', syncThemeButton);
+
+  if (els.nextTrackBtn) {
+    els.nextTrackBtn.addEventListener('click', () => {
+      audio.nextTrack();
+    });
+  }
 
   if (els.audioBtn) {
     els.audioBtn.addEventListener('click', () => {

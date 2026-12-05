@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#14131d">
 <title>Flappy Rimuru · Tempestian</title>
@@ -15,22 +14,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css?v=4.3">
-<link rel="stylesheet" href="../assets/css/flappy-rimuru.css?v=1.5">
+<link rel="stylesheet" href="../assets/css/flappy-rimuru.css?v=1.6">
 </head>
 <body data-root="../" data-section="flappy-rimuru" class="fr-body">
 <header class="bar on fr-bar">
   <div class="bar-in fr-bar-in">
-    <div class="fr-brand">
+    <a class="fr-brand" href="../" title="Tempestian Ana Sayfa">
       <svg class="fr-brand-slime" viewBox="0 0 64 54" width="28" height="24" aria-hidden="true">
         <path d="M8 36 C8 16, 20 7, 32 7 C44 7, 56 16, 56 36 C56 46, 46 50, 32 50 C18 50, 8 46, 8 36 Z" fill="var(--frame-bg)" stroke="var(--line)" stroke-width="4"/>
         <ellipse cx="22" cy="18" rx="6" ry="3.2" transform="rotate(-22 22 18)" fill="rgba(255,255,255,0.65)"/>
         <path d="M20 31 L26 29 M38 29 L44 31" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round"/>
       </svg>
       <span class="fr-brand-title">Flappy Rimuru</span>
-      <span class="fr-dev-badge" title="Gizli test sürümü">TEST</span>
-    </div>
+    </a>
 
     <div class="fr-bar-actions">
+      <button type="button" class="btn fr-icon-btn" id="frNextTrackBtn" aria-label="Sonraki şarkı" title="Sonraki şarkı">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/>
+          <line x1="19" y1="5" x2="19" y2="19"/>
+        </svg>
+      </button>
       <button type="button" class="btn fr-icon-btn" id="frAudioBtn" aria-label="Sesi aç/kapat (M)" title="Sesi aç/kapat (M)">
         <span id="frAudioIcon" aria-hidden="true">🔊</span>
       </button>
@@ -148,16 +152,20 @@
   </section>
 </main>
 
-<script src="../assets/js/flappy-rimuru/config.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/biomes.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/world.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/audio.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/dialogue.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/powerups.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/storage.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/input.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/rimuru.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/obstacles.js?v=1.5"></script>
-<script src="../assets/js/flappy-rimuru/engine.js?v=1.5"></script>
+<div class="fr-yt-host" aria-hidden="true">
+  <div id="frYtPlayer"></div>
+</div>
+
+<script src="../assets/js/flappy-rimuru/config.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/biomes.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/world.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/audio.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/dialogue.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/powerups.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/storage.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/input.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/rimuru.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/obstacles.js?v=1.6"></script>
+<script src="../assets/js/flappy-rimuru/engine.js?v=1.6"></script>
 </body>
 </html>

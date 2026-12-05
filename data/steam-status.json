@@ -2,8 +2,8 @@
   "steamId": "76561199415059525",
   "personaName": "Tempestian",
   "avatar": "https://avatars.fastly.steamstatic.com/8f9816f51d7293088a0e21ef2fc1f6290577bc43_full.jpg",
-  "onlineState": "online",
-  "stateMessage": "Çevrimiçi",
+  "onlineState": "offline",
+  "stateMessage": "Offline",
   "inGame": null,
   "recentGames": [
     {
@@ -23,5 +23,5 @@
     }
   ],
   "profileUrl": "https://steamcommunity.com/profiles/76561199415059525/",
-  "updatedAt": "2026-12-04T17:18:59.329Z"
+  "updatedAt": "2026-12-05T00:04:15.527Z"
 }

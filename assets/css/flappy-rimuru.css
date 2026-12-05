@@ -443,3 +443,19 @@
 .fr-over-stats-two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+
+/* Prevent mobile blue tap highlight flash on every jump */
+.fr-body,
+.fr-body *,
+.fr-canvas-wrap,
+#frCanvas {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+
+.fr-body button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -379,44 +379,51 @@
       ctx.arc(0, 2, glowRadius, 0, Math.PI * 2);
       ctx.fill();
 
+      function traceSlimePath() {
+        ctx.beginPath();
+        ctx.moveTo(-rx, 7.5);
+        ctx.bezierCurveTo(-rx, -5.5, -rx * 0.6, -ry * 1.14, 0, -ry * 1.14);
+        ctx.bezierCurveTo(rx * 0.6, -ry * 1.14, rx, -5.5, rx, 7.5);
+        ctx.bezierCurveTo(rx, ry * 0.92, rx * 0.6, ry * 0.96, 0, ry * 0.96);
+        ctx.bezierCurveTo(-rx * 0.6, ry * 0.96, -rx, ry * 0.92, -rx, 7.5);
+        ctx.closePath();
+      }
+
       // Authentic anime Slime Rimuru silhouette
-      ctx.beginPath();
-      ctx.moveTo(-rx, 7.5);
-      ctx.bezierCurveTo(-rx, -5.5, -rx * 0.6, -ry * 1.14, 0, -ry * 1.14);
-      ctx.bezierCurveTo(rx * 0.6, -ry * 1.14, rx, -5.5, rx, 7.5);
-      ctx.bezierCurveTo(rx, ry * 0.92, rx * 0.6, ry * 0.96, 0, ry * 0.96);
-      ctx.bezierCurveTo(-rx * 0.6, ry * 0.96, -rx, ry * 0.92, -rx, 7.5);
-      ctx.closePath();
+      traceSlimePath();
 
       // Luminous cel-shaded translucent blue jelly fill
       const bodyGrad = ctx.createLinearGradient(0, -ry * 1.1, 0, ry);
-      bodyGrad.addColorStop(0, 'rgba(208, 246, 255, 0.95)');
-      bodyGrad.addColorStop(0.3, 'rgba(116, 214, 255, 0.93)');
-      bodyGrad.addColorStop(0.75, 'rgba(62, 169, 238, 0.94)');
-      bodyGrad.addColorStop(1, 'rgba(46, 144, 218, 0.96)');
+      bodyGrad.addColorStop(0, 'rgba(208, 246, 255, 0.96)');
+      bodyGrad.addColorStop(0.32, 'rgba(116, 214, 255, 0.94)');
+      bodyGrad.addColorStop(0.75, 'rgba(62, 169, 238, 0.95)');
+      bodyGrad.addColorStop(1, 'rgba(46, 144, 218, 0.97)');
       ctx.fillStyle = bodyGrad;
       ctx.fill();
 
-      // Internal anime cel-shading & translucent bottom bounce-light
+      // Internal anime cel-shading & translucent bottom bounce-light (clipped inside body)
       ctx.save();
       ctx.clip();
 
-      // Soft cel-shadow crescent on lower-right
-      ctx.fillStyle = 'rgba(24, 96, 172, 0.24)';
-      ctx.beginPath();
-      ctx.ellipse(9, 10, rx * 0.95, ry * 0.72, -0.25, 0, Math.PI * 2);
-      ctx.fill();
+      // Soft cel-shadow along right rim
+      const shadeGrad = ctx.createRadialGradient(-rx * 0.35, -ry * 0.4, 6, 4, 4, rx * 1.25);
+      shadeGrad.addColorStop(0, 'rgba(24, 96, 172, 0)');
+      shadeGrad.addColorStop(0.7, 'rgba(24, 96, 172, 0.08)');
+      shadeGrad.addColorStop(1, 'rgba(18, 76, 145, 0.32)');
+      ctx.fillStyle = shadeGrad;
+      ctx.fillRect(-rx - 2, -ry - 4, rx * 2 + 4, ry * 2 + 8);
 
       // Signature luminous translucent belly reflection (subsurface light!)
-      const bellyGrad = ctx.createRadialGradient(-2, ry * 0.88, 2, -2, ry * 0.72, rx * 0.92);
-      bellyGrad.addColorStop(0, 'rgba(232, 253, 255, 0.82)');
-      bellyGrad.addColorStop(0.5, 'rgba(166, 238, 255, 0.3)');
+      const bellyGrad = ctx.createRadialGradient(-2, ry * 0.88, 2, -2, ry * 0.72, rx * 0.9);
+      bellyGrad.addColorStop(0, 'rgba(232, 253, 255, 0.78)');
+      bellyGrad.addColorStop(0.5, 'rgba(166, 238, 255, 0.26)');
       bellyGrad.addColorStop(1, 'rgba(166, 238, 255, 0)');
       ctx.fillStyle = bellyGrad;
       ctx.fillRect(-rx - 2, -ry - 4, rx * 2 + 4, ry * 2 + 8);
       ctx.restore();
 
-      // Thin, clean anime cerulean lineart
+      // Re-trace exact slime outline before stroking (Canvas restore() does not restore paths)
+      traceSlimePath();
       ctx.lineWidth = 2.1;
       ctx.strokeStyle = '#124673';
       ctx.stroke();

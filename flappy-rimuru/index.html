@@ -4,9 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#14131d">
+<meta name="theme-color" content="#0b0d14">
 <title>Flappy Rimuru · Tempestian</title>
 <meta name="description" content="Slime Rimuru ile Veldora Mağarası'ndan Jura Büyük Ormanı'na ve Tempest semalarına uzanan arcade uçuş oyunu.">
+<meta property="og:site_name" content="Tempestian">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tempestian.com/flappy-rimuru/">
+<meta property="og:title" content="Flappy Rimuru · Tempestian">
+<meta property="og:description" content="Slime Rimuru ile Veldora Mağarası'ndan Jura Büyük Ormanı'na ve Tempest semalarına uzanan arcade uçuş oyunu.">
+<meta property="og:image" content="https://tempestian.com/assets/img/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Flappy Rimuru · Tempestian">
+<meta name="twitter:description" content="Slime Rimuru ile Veldora Mağarası'ndan Jura Büyük Ormanı'na ve Tempest semalarına uzanan arcade uçuş oyunu.">
+<meta name="twitter:image" content="https://tempestian.com/assets/img/icon-512.png">
 <link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="../assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
@@ -14,44 +24,54 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css?v=4.3">
-<link rel="stylesheet" href="../assets/css/flappy-rimuru.css?v=1.6">
+<link rel="stylesheet" href="../assets/css/flappy-rimuru.css?v=1.7">
+<script type="speculationrules">
+{
+  "prerender": [
+    {
+      "source": "list",
+      "urls": [
+        "/",
+        "/anime/",
+        "/film/",
+        "/dizi/",
+        "/kitap/",
+        "/manga/",
+        "/rehber/",
+        "/projeler/",
+        "/zaman-tuneli/",
+        "/istatistik/",
+        "/kitap/ozel/",
+        "/tensura-izleme-sirasi/",
+        "/flappy-rimuru/"
+      ],
+      "eagerness": "immediate"
+    },
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/admin*" } }
+        ]
+      },
+      "eagerness": "immediate"
+    }
+  ]
+}
+</script>
 </head>
-<body data-root="../" data-section="flappy-rimuru" class="fr-body">
-<header class="bar on fr-bar">
-  <div class="bar-in fr-bar-in">
-    <a class="fr-brand" href="../" title="Tempestian Ana Sayfa">
-      <svg class="fr-brand-slime" viewBox="0 0 64 54" width="28" height="24" aria-hidden="true">
-        <path d="M8 36 C8 16, 20 7, 32 7 C44 7, 56 16, 56 36 C56 46, 46 50, 32 50 C18 50, 8 46, 8 36 Z" fill="var(--frame-bg)" stroke="var(--line)" stroke-width="4"/>
-        <ellipse cx="22" cy="18" rx="6" ry="3.2" transform="rotate(-22 22 18)" fill="rgba(255,255,255,0.65)"/>
-        <path d="M20 31 L26 29 M38 29 L44 31" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>
-      <span class="fr-brand-title">Flappy Rimuru</span>
-    </a>
-
-    <div class="fr-bar-actions">
-      <button type="button" class="btn fr-icon-btn" id="frNextTrackBtn" aria-label="Sonraki şarkı" title="Sonraki şarkı">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/>
-          <line x1="19" y1="5" x2="19" y2="19"/>
-        </svg>
-      </button>
-      <button type="button" class="btn fr-icon-btn" id="frAudioBtn" aria-label="Sesi aç/kapat (M)" title="Sesi aç/kapat (M)">
-        <span id="frAudioIcon" aria-hidden="true">🔊</span>
-      </button>
-      <button type="button" class="btn fr-icon-btn" id="frPauseBtn" aria-label="Duraklat (P)" title="Duraklat (P)" disabled>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="6" y="4" width="4" height="16" rx="1"/>
-          <rect x="14" y="4" width="4" height="16" rx="1"/>
-        </svg>
-      </button>
-      <button type="button" class="btn fr-theme-btn" id="frThemeBtn" aria-label="Tema değiştir" title="Tema değiştir">
-        <span id="frThemeLabel">💧 Rimuru</span>
-      </button>
+<body data-root="../" data-section="flappy-rimuru">
+<header class="bar">
+  <div class="bar-in">
+    <a class="btn glass" href="../" data-icon="back" aria-label="Ana Sayfaya Dön" title="Ana Sayfaya Dön"></a>
+    <span class="bar-title">Flappy Rimuru</span>
+    <div class="bar-actions">
+      <button class="btn glass" id="theme" type="button" data-icon="theme" aria-label="Tema"></button>
     </div>
   </div>
 </header>
 
-<main class="fr-main">
+<main class="wrap fr-wrap">
   <section class="fr-stage-card" aria-label="Flappy Rimuru Oyun Alanı">
     <div class="fr-hud" aria-live="polite">
       <div class="fr-hud-group">
@@ -81,6 +101,23 @@
         <div class="fr-hud-pill fr-hud-level">
           <span class="fr-hud-label">HIZ</span>
           <strong class="fr-hud-val" id="frSpeedVal">1.0×</strong>
+        </div>
+        <div class="fr-hud-actions">
+          <button type="button" class="fr-icon-btn" id="frNextTrackBtn" aria-label="Sonraki şarkı" title="Sonraki şarkı">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/>
+              <line x1="19" y1="5" x2="19" y2="19"/>
+            </svg>
+          </button>
+          <button type="button" class="fr-icon-btn" id="frAudioBtn" aria-label="Sesi aç/kapat (M)" title="Sesi aç/kapat (M)">
+            <span id="frAudioIcon" aria-hidden="true">🔊</span>
+          </button>
+          <button type="button" class="fr-icon-btn" id="frPauseBtn" aria-label="Duraklat (P)" title="Duraklat (P)" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"/>
+              <rect x="14" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -151,21 +188,23 @@
     </div>
   </section>
 </main>
+<nav id="dock" class="dock glass" aria-label="Bölümler" hidden></nav>
 
 <div class="fr-yt-host" aria-hidden="true">
   <div id="frYtPlayer"></div>
 </div>
 
-<script src="../assets/js/flappy-rimuru/config.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/biomes.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/world.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/audio.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/dialogue.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/powerups.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/storage.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/input.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/rimuru.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/obstacles.js?v=1.6"></script>
-<script src="../assets/js/flappy-rimuru/engine.js?v=1.6"></script>
+<script src="../assets/js/common.js?v=4.3"></script>
+<script src="../assets/js/flappy-rimuru/config.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/biomes.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/world.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/audio.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/dialogue.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/powerups.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/storage.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/input.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/rimuru.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/obstacles.js?v=1.7"></script>
+<script src="../assets/js/flappy-rimuru/engine.js?v=1.7"></script>
 </body>
 </html>

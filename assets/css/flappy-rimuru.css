@@ -1,120 +1,28 @@
 /* ==========================================================================
-   FLAPPY RIMURU — NEO-BRUTALIST GAME SHELL & RESPONSIVE CANVAS STAGE
-   Inherits all 5 Tensura theme presets from assets/css/style.css + theme.js
+   FLAPPY RIMURU — NATIVE TEMPESTIAN WORKSPACE GAME STAGE
+   Scoped strictly inside .fr-wrap so site header, sidebar & aside stay native
    ========================================================================== */
 
-.fr-body {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  color: var(--ink);
-  overscroll-behavior: none;
+.fr-wrap {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.fr-bar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
+.fr-wrap,
+.fr-wrap *,
+.fr-canvas-wrap,
+#frCanvas {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  outline: none;
 }
 
-.fr-bar-in {
-  max-width: 1020px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.fr-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.08rem;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.fr-brand-slime {
-  flex-shrink: 0;
-  filter: drop-shadow(1px 2px 0px var(--line));
-}
-
-.fr-dev-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1.5px solid var(--line);
-  font-family: var(--font);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
-.fr-bar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.fr-icon-btn,
-.fr-theme-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-xs);
-  background: var(--surface);
-  color: var(--ink);
-  border: 2px solid var(--line);
-  box-shadow: var(--neo-shadow-sm);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 110ms var(--ease), box-shadow 110ms var(--ease), opacity 140ms var(--ease);
-}
-
-.fr-icon-btn {
-  width: 36px;
-  padding: 0;
-}
-
-.fr-icon-btn:hover:not(:disabled),
-.fr-theme-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0px var(--line);
-}
-
-.fr-icon-btn:active:not(:disabled),
-.fr-theme-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px var(--line);
-}
-
-.fr-icon-btn:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.fr-main {
-  flex: 1;
-  width: 100%;
-  max-width: 1020px;
-  margin: 0 auto;
-  padding: 18px 16px 28px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.fr-wrap button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .fr-stage-card {
@@ -144,17 +52,56 @@
   flex-wrap: wrap;
 }
 
+.fr-hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fr-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  background: var(--bg-elev);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  box-shadow: var(--neo-shadow-sm);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 110ms var(--ease), box-shadow 110ms var(--ease), opacity 140ms var(--ease);
+}
+
+.fr-icon-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--line);
+}
+
+.fr-icon-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--line);
+}
+
+.fr-icon-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 .fr-hud-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 13px;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
   border-radius: var(--radius-xs);
   background: var(--bg-elev);
   border: 2px solid var(--line);
   box-shadow: var(--neo-shadow-sm);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -167,11 +114,11 @@
 
 .fr-hud-score .fr-hud-label {
   color: var(--frame-ink);
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .fr-hud-label {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--ink3);
@@ -179,7 +126,7 @@
 
 .fr-hud-val {
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -192,17 +139,30 @@
   border: 1.5px solid var(--line);
 }
 
+.fr-hud-shield {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border-color: #38bdf8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.fr-hud-shield[hidden] {
+  display: none;
+}
+
 /* CANVAS CONTAINER */
 .fr-canvas-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  max-height: min(68dvh, 600px);
+  max-height: min(68dvh, 580px);
   min-height: 320px;
   border-radius: var(--radius-md);
   border: 2px solid var(--line);
   overflow: hidden;
-  background: #0f242c;
+  background: #0b0e24;
   touch-action: manipulation;
   cursor: pointer;
 }
@@ -231,8 +191,8 @@
 }
 
 .fr-modal-card {
-  width: min(100%, 400px);
-  padding: 24px 22px;
+  width: min(100%, 390px);
+  padding: 22px 20px;
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
@@ -262,7 +222,7 @@
 .fr-modal-title {
   margin: 0 0 8px;
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--ink);
@@ -270,7 +230,7 @@
 
 .fr-modal-desc {
   margin: 0 0 18px;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   line-height: 1.5;
   color: var(--ink2);
 }
@@ -287,14 +247,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 148px;
-  height: 44px;
-  padding: 0 20px;
+  min-width: 146px;
+  height: 42px;
+  padding: 0 18px;
   border-radius: var(--radius-xs);
   border: 2px solid var(--line);
   box-shadow: var(--neo-shadow);
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   font-weight: 800;
   cursor: pointer;
   transition: transform 110ms var(--ease), box-shadow 110ms var(--ease);
@@ -331,7 +291,7 @@
 /* GAME OVER STATS */
 .fr-over-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 14px 0 16px;
 }
@@ -347,7 +307,7 @@
 }
 
 .fr-stat-label {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink3);
 }
@@ -378,7 +338,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px 20px;
+  gap: 10px 18px;
   padding-top: 2px;
   font-size: 0.78rem;
   color: var(--ink2);
@@ -398,72 +358,7 @@
   color: var(--ink);
 }
 
-@media (max-width: 640px) {
-  .fr-main {
-    padding: 10px 10px 20px;
-  }
-
-  .fr-stage-card {
-    padding: 10px;
-    gap: 10px;
-  }
-
-  .fr-canvas-wrap {
-    aspect-ratio: 9 / 12;
-    max-height: 70dvh;
-    min-height: 360px;
-  }
-
-  .fr-hud-pill {
-    height: 32px;
-    padding: 0 10px;
-    font-size: 0.76rem;
-  }
-
-  .fr-controls-bar {
-    font-size: 0.72rem;
-    gap: 6px 14px;
-  }
-}
-
-/* SHIELD HUD BADGE */
-.fr-hud-shield {
-  background: rgba(56, 189, 248, 0.2);
-  color: #7dd3fc;
-  border-color: #38bdf8;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-}
-
-.fr-hud-shield[hidden] {
-  display: none;
-}
-
-.fr-over-stats-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-
-/* Prevent mobile blue tap highlight flash on every jump */
-.fr-body,
-.fr-body *,
-.fr-canvas-wrap,
-#frCanvas {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-  outline: none;
-}
-
-.fr-body button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.fr-brand {
-  text-decoration: none;
-}
-
+/* HIDDEN YOUTUBE IFRAME HOST */
 .fr-yt-host {
   position: fixed;
   width: 200px;
@@ -473,4 +368,33 @@
   opacity: 0.001;
   pointer-events: none;
   overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .fr-stage-card {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .fr-canvas-wrap {
+    aspect-ratio: 9 / 12;
+    max-height: 68dvh;
+    min-height: 360px;
+  }
+
+  .fr-hud-pill {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 0.74rem;
+  }
+
+  .fr-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .fr-controls-bar {
+    font-size: 0.72rem;
+    gap: 6px 12px;
+  }
 }

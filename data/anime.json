@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updated": "2026-11-29",
+  "updated": "2026-12-06",
   "source": "site-first:relations_only",
   "statsConfig": {
     "animeCountRule": "completed_season_or_movie",
@@ -3343,9 +3343,20 @@
           "episodes": 11,
           "watched": 3,
           "status": "CURRENT",
-          "release": "RELEASING",
+          "release": "FINISHED",
           "year": 2026,
           "adminModified": true
+        },
+        {
+          "id": 220622,
+          "name": "STEEL BALL RUN JoJo's Bizarre Adventure 4th - 6th STAGE",
+          "kind": "season",
+          "format": "ONA",
+          "episodes": 12,
+          "watched": 0,
+          "status": "NONE",
+          "release": "NOT_YET_RELEASED",
+          "year": 2027
         }
       ],
       "addedAt": "2024-03",
@@ -9498,6 +9509,17 @@
           "status": "NONE",
           "release": "NOT_YET_RELEASED",
           "year": 2029
+        },
+        {
+          "id": 220687,
+          "name": "CHOPPER's Season 2",
+          "kind": "season",
+          "format": "TV_SHORT",
+          "episodes": 0,
+          "watched": 0,
+          "status": "NONE",
+          "release": "NOT_YET_RELEASED",
+          "year": null
         }
       ],
       "addedAt": "2022-02",

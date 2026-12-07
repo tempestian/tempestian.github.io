@@ -4419,3 +4419,252 @@ body.has-ambient-glow::before {
     justify-content: center !important;
   }
 }
+
+/* ==========================================================================
+   HOMEPAGE MEWORI PROMO BANNER (AFIŞ)
+   ========================================================================== */
+.mewori-promo-wrap {
+  margin: 18px 0 6px;
+}
+
+.mewori-promo-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(190px, 240px);
+  align-items: center;
+  gap: 22px;
+  padding: 22px 26px 22px 34px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--line);
+  background:
+    radial-gradient(circle at 86% 24%, rgba(244, 143, 177, 0.28), transparent 48%),
+    radial-gradient(circle at 12% 90%, rgba(167, 139, 250, 0.18), transparent 44%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 29px,
+      rgba(244, 143, 177, 0.09) 29px,
+      rgba(244, 143, 177, 0.09) 30px
+    ),
+    var(--surface);
+  box-shadow: var(--neo-shadow-lg);
+  text-decoration: none;
+  color: var(--ink);
+  overflow: hidden;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+.mewori-promo-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px;
+  width: 2px;
+  background: rgba(244, 143, 177, 0.28);
+  pointer-events: none;
+}
+
+.mewori-promo-banner:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: 7px 7px 0px var(--line);
+}
+
+.mewori-promo-banner:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px var(--line);
+}
+
+.mewori-promo-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mewori-promo-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mewori-promo-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  box-shadow: var(--neo-shadow-sm);
+  background: #fff4f7;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.mewori-promo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.mewori-promo-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--line);
+  background: #f48fb1;
+  color: #160c12;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: var(--neo-shadow-sm);
+}
+
+.mewori-promo-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink2);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.mewori-promo-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 2.2vw, 1.62rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.mewori-promo-title span {
+  color: #f48fb1;
+}
+
+.mewori-promo-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink2);
+  max-width: 60ch;
+}
+
+.mewori-promo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.mewori-promo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
+  background: #f48fb1;
+  color: #160c12;
+  font-weight: 800;
+  font-size: 0.86rem;
+  box-shadow: var(--neo-shadow-sm);
+  transition: transform 160ms var(--ease), background 160ms var(--ease);
+}
+
+.mewori-promo-banner:hover .mewori-promo-cta {
+  background: #f8a4c0;
+  transform: translateX(2px);
+}
+
+.mewori-promo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mewori-promo-chips span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink2);
+  padding: 4px 9px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--line);
+  background: var(--bg-elev);
+}
+
+.mewori-promo-visual {
+  position: relative;
+  height: 186px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mewori-promo-phone {
+  position: absolute;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--bg-elev);
+  padding: 4px;
+  box-shadow: var(--neo-shadow);
+  overflow: hidden;
+  transition: transform 240ms var(--ease);
+}
+
+.mewori-promo-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+}
+
+.mewori-promo-phone.is-back {
+  width: 104px;
+  right: 4px;
+  top: 14px;
+  transform: rotate(8deg);
+  opacity: 0.92;
+}
+
+.mewori-promo-phone.is-front {
+  width: 116px;
+  left: 10px;
+  top: 0;
+  transform: rotate(-4deg);
+  z-index: 2;
+}
+
+.mewori-promo-banner:hover .mewori-promo-phone.is-front {
+  transform: rotate(-1.5deg) translateY(-6px);
+}
+
+.mewori-promo-banner:hover .mewori-promo-phone.is-back {
+  transform: rotate(11deg) translate(4px, -3px);
+}
+
+@media (max-width: 760px) {
+  .mewori-promo-banner {
+    grid-template-columns: 1fr;
+    padding: 18px 18px 18px 26px;
+  }
+  .mewori-promo-banner::before {
+    left: 12px;
+  }
+  .mewori-promo-visual {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mewori-promo-banner,
+  .mewori-promo-cta,
+  .mewori-promo-phone {
+    transition: none;
+  }
+}

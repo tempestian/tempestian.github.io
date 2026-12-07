@@ -1,7 +1,7 @@
 // ============================================================================
 // [AI-MIMARI-NOTU: SOSYAL MEDYA GÖRSEL STÜDYOSU — 2X YÜKSEK ÇÖZÜNÜRLÜKLÜ TASARIM MOTORU]
 // Bu modül (`assets/js/admin-instagram.js`), admin panelinde yalnızca depo sahibi için
-// çalışan; Anime, Dizi, Film, Manga, Kitap ve Rehber arşivinden 2160p kalitesinde
+// çalışan; Anime, Dizi, Film, Manga ve Kitap arşivinden 2160p kalitesinde
 // Tekil İnceleme Kartları, Parçalı Sezon Karuselleri, Yıllık Özetler ve
 // Katman Sıralaması görselleri üreten HTML5 Canvas motorudur.
 // ============================================================================
@@ -244,16 +244,6 @@
       creatorLabel: 'Yazar',
       subUnitLabel: 'Sayfa Sayısı',
       defaultHashtags: '#kitap #edebiyat #tempestian #kitapinceleme #okudumbitti'
-    },
-    guide: {
-      file: 'data/guides.json',
-      label: 'Rehber',
-      icon: '🧭',
-      key: 'items',
-      typeKey: 'guide',
-      creatorLabel: 'Platform',
-      subUnitLabel: 'Kategori',
-      defaultHashtags: '#rehber #technopat #tempestian #linux #teknoloji'
     }
   };
 
@@ -295,12 +285,6 @@
       { id: 'prose', label: 'Anlatım Dili & Edebi Üslup' },
       { id: 'characters', label: 'Karakter & Psikolojik Katman' },
       { id: 'impact', label: 'Düşünsel Tortu & Kalıcılık' }
-    ],
-    guide: [
-      { id: 'clarity', label: 'Anlatım Açıklığı & Sadeliği' },
-      { id: 'depth', label: 'Teknik Derinlik & Doğruluk' },
-      { id: 'relevance', label: 'Güncellik & Kullanılabilirlik' },
-      { id: 'visuals', label: 'Görsel & Komut Zenginliği' }
     ]
   };
 
@@ -464,7 +448,6 @@
 
   function resolveItemEffectiveScore(item, catKey = 'anime') {
     if (!item) return 0;
-    if (catKey === 'guide') return null;
     if (Array.isArray(item.parts) && item.parts.length > 0) {
       let sum = 0;
       let weight = 0;
@@ -527,7 +510,6 @@
     if (catKey === 'movie') return 'Sinema Filmi';
     if (catKey === 'book') return 'Basılı Eser';
     if (catKey === 'manga') return 'Manga';
-    if (catKey === 'guide') return 'Teknik Rehber';
     return rawFormat || (catKey === 'anime' ? 'TV Animesi' : 'TV Dizisi');
   }
 
@@ -543,20 +525,15 @@
   }
 
   function getPrestigeSealContent(effScore, isFav, catKey) {
-    const isGuide = (catKey === 'guide');
-    const isMasterpiece = !isGuide && (effScore >= 9.0 || isFav);
-    const isPick = !isGuide && !isMasterpiece && (effScore >= 8.0);
+    const isMasterpiece = (effScore >= 9.0 || isFav);
+    const isPick = (!isMasterpiece && effScore >= 8.0);
     const isRead = (catKey === 'book' || catKey === 'manga');
 
     let icon = '✦';
     let title = 'ONAYLI ARŞİV';
     let subtitle = 'DEĞERLENDİRİLDİ';
 
-    if (isGuide) {
-      icon = '◈';
-      title = 'TEKNİK REHBER';
-      subtitle = 'BAŞVURU KAYNAĞI';
-    } else if (isMasterpiece) {
+    if (isMasterpiece) {
       icon = '★';
       title = 'BAŞYAPIT';
       subtitle = isRead ? 'MUTLAKA OKUNMALI' : 'MUTLAKA İZLENMELİ';
@@ -569,7 +546,6 @@
     return {
       isMasterpiece,
       isPick,
-      isGuide,
       icon,
       title,
       subtitle,
@@ -673,12 +649,6 @@
       const dur = item?.duration || (parts[0]?.duration) || item?.episodes || null;
       subUnitVal = dur ? `${dur} Dakika` : 'Uzun Metraj';
       extraVal = item?.year || (parts[0]?.year) || '-';
-    } else if (catKey === 'guide') {
-      creatorVal = 'Technopat Sosyal';
-      subUnitLabel = 'Kategori';
-      subUnitVal = item?.forumSection || (Array.isArray(item?.genres) && item.genres[0]) || 'Linux ve Sistem';
-      extraLabel = 'Yayın Tarihi';
-      extraVal = item?.addedAt || item?.updated || 'Güncel';
     } else {
       // anime
       creatorVal = item?.studio || item?.author || '';
@@ -725,8 +695,6 @@
     } else if (catKey === 'series') {
       const ep = item?.episodes || firstPart?.episodes || 0;
       formatLabel = ep ? `TV Dizisi · ${ep} Bölüm` : 'TV Dizisi';
-    } else if (catKey === 'guide') {
-      formatLabel = item?.forumSection || 'Teknik Rehber';
     } else {
       const fmtStr = formatKindToTurkish(item?.format || firstPart?.format, firstPart?.kind, 'anime');
       const ep = item?.episodes || firstPart?.episodes || 0;
@@ -822,7 +790,7 @@
   }
 
   function drawPosterPlaceholder(ctx, x, y, w, h, radius, theme, catKey, title) {
-    const cfg = CATEGORY_CONFIG[catKey] || CATEGORY_CONFIG.guide;
+    const cfg = CATEGORY_CONFIG[catKey] || CATEGORY_CONFIG.anime;
     ctx.save();
     roundRect(ctx, x, y, w, h, radius);
     ctx.clip();
@@ -1310,16 +1278,16 @@
     const innerW = w - padX * 2;
 
     if (fallbackScore === null) {
-      // Rehber gibi puansız içerikler için Özet Kutusu
+      // Puansız içerikler için Özet Kutusu
       ctx.fillStyle = theme.accent;
       ctx.font = `800 28px ${FONT_FAMILY}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('✦ REHBER ÖZETİ VE İÇERİK ODAĞI', x + padX, y + 52);
+      ctx.fillText('✦ İÇERİK ÖZETİ VE ODAĞI', x + padX, y + 52);
 
       ctx.fillStyle = '#e2e8f0';
       ctx.font = `500 32px ${FONT_FAMILY}`;
-      const summaryTxt = itemSummary || 'Bu teknik rehber; adım adım kurulum, yapılandırma ve pratik çözüm adımlarını kapsamlı biçimde sunmaktadır.';
+      const summaryTxt = itemSummary || 'Bu içerik; öne çıkan özellikleri ve değerlendirme notlarıyla özetlenmiştir.';
       drawWrappedText(ctx, summaryTxt, x + padX, y + 112, innerW, 48, 8);
       ctx.restore();
       return;
@@ -1464,7 +1432,7 @@
     const isRead = (catKey === 'book' || catKey === 'manga');
     const archiveStatusVal = item?.favorite
       ? '★ Başyapıt Seçkisi'
-      : (catKey === 'guide' ? '✓ Yayında / Güncel' : statusToTurkish(item?.status));
+      : statusToTurkish(item?.status);
     const hasMultipleParts = Array.isArray(item?.parts) && item.parts.length > 1;
 
     const contentTopY = Math.max(topY + 280, titleInfo.bottomY + 46);
@@ -2948,17 +2916,6 @@
     if (templateKey === 'singleReview') {
       const genresStr = getItemGenres(item, catKey, 6).join(', ');
 
-      if (catKey === 'guide') {
-        return `✦ TEMPESTIAN REHBER ARŞİVİ ✦\n\n` +
-          `🧭 Rehber: ${item?.title || 'Teknik Rehber'}\n` +
-          `🏛️ Platform: Technopat Sosyal\n` +
-          `📂 Kategori: ${meta.subUnitVal}\n` +
-          `🎭 Etiketler: ${genresStr}\n` +
-          (item?.summary ? `\n📝 Özet:\n${item.summary}\n` : '') +
-          `\n🔗 Rehbere ve tüm teknik yazılara ulaşmak için: tempestian.com/rehber/\n\n` +
-          `${cfg.defaultHashtags} #tempestian #inceleme #arsiv`;
-      }
-
       let criteriaLines = '';
       const subScoresToUse = (window.TempestianRating && typeof window.TempestianRating.computeWeightedSubScores === 'function')
         ? (window.TempestianRating.computeWeightedSubScores(catKey, item) || item?.subScores)
@@ -3199,14 +3156,13 @@
 
       const allWatchedBtn = document.getElementById('downloadAllWatchedAnimeZipBtn');
       if (allWatchedBtn) {
-        const verb = (catKey === 'book' || catKey === 'manga') ? 'Okunan' : (catKey === 'guide' ? 'Yayınlanan' : 'İzlenen');
+        const verb = (catKey === 'book' || catKey === 'manga') ? 'Okunan' : 'İzlenen';
         const pluralMap = {
           anime: 'Animeleri',
           series: 'Dizileri',
           movie: 'Filmleri',
           manga: 'Mangaları',
-          book: 'Kitapları',
-          guide: 'Rehberleri'
+          book: 'Kitapları'
         };
         allWatchedBtn.textContent = `📦 Tüm ${verb} ${pluralMap[catKey] || `${catMeta.label}leri`} ZIP İndir`;
       }
@@ -3702,22 +3658,20 @@
       this.isBatchCancelled = false;
       this.isBatchExporting = false;
 
-      const verb = (catKey === 'book' || catKey === 'manga') ? 'Okunan' : (catKey === 'guide' ? 'Yayınlanan' : 'İzlenen');
+      const verb = (catKey === 'book' || catKey === 'manga') ? 'Okunan' : 'İzlenen';
       const pluralMap = {
         anime: 'Animeler',
         series: 'Diziler',
         movie: 'Filmler',
         manga: 'Mangalar',
-        book: 'Kitaplar',
-        guide: 'Rehberler'
+        book: 'Kitaplar'
       };
       const pluralLowerMap = {
         anime: 'animeler',
         series: 'diziler',
         movie: 'filmler',
         manga: 'mangalar',
-        book: 'kitaplar',
-        guide: 'rehberler'
+        book: 'kitaplar'
       };
 
       overlay.innerHTML = `
@@ -3907,7 +3861,7 @@
       const { items } = await this.loadCategoryData(catKey);
 
       let targetItems = items || [];
-      if (scope === 'completed' && catKey !== 'guide') {
+      if (scope === 'completed') {
         targetItems = targetItems.filter(it => (it.status || '').toLowerCase() === 'completed');
       }
 
@@ -4060,7 +4014,7 @@
       }
 
       if (includeReadme) {
-        const verbName = (catKey === 'book' || catKey === 'manga') ? 'Okunan' : (catKey === 'guide' ? 'Yayınlanan' : 'İzlenen');
+        const verbName = (catKey === 'book' || catKey === 'manga') ? 'Okunan' : 'İzlenen';
         const readme = `======================================================================\n` +
           `TEMPESTIAN · ${toTrUpper(catMeta.label)} ARŞİVİ SOSYAL MEDYA GÖNDERİLERİ\n` +
           `======================================================================\n\n` +

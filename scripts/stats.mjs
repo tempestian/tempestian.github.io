@@ -331,34 +331,6 @@ export function computeStats(anime, rawConfig = {}, mediaType = 'anime') {
 
 export function computeMediaStats(items, rawConfig = {}, mediaType = 'anime') {
   const list = Array.isArray(items) ? items : [];
-  if (mediaType === 'guide') {
-    const byStatus = {};
-    const genreCounts = new Map();
-    let favorites = 0;
-    let published = 0;
-    for (const it of list) {
-      if (!it) continue;
-      if (it.favorite) favorites++;
-      const st = it.status || 'completed';
-      byStatus[st] = (byStatus[st] || 0) + 1;
-      if (st === 'completed') published++;
-      for (const g of resolveEffectiveGenres(it, 'custom_only')) {
-        genreCounts.set(g, (genreCounts.get(g) || 0) + 1);
-      }
-    }
-    const genres = [...genreCounts.entries()]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr'))
-      .map(([name, count]) => ({ name, count }));
-    return {
-      total: list.length,
-      published,
-      draft: list.length - published,
-      favorites,
-      byStatus,
-      genres
-    };
-  }
-
   const base = computeStats(list, rawConfig, mediaType);
   if (mediaType === 'book') {
     return {

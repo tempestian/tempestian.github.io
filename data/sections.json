@@ -57,19 +57,6 @@
       "showStrip": true
     },
     {
-      "id": "guide",
-      "title": "Rehber",
-      "path": "rehber/",
-      "description": "Technopat Sosyal rehber kataloğum",
-      "subtitle": "Technopat Sosyal üzerinde yayınladığım GNU/Linux, donanım ve yazılım rehberleri.",
-      "data": "data/guides.json",
-      "countKey": "guides",
-      "unit": "rehber",
-      "status": "active",
-      "icon": "guide",
-      "showStrip": false
-    },
-    {
       "id": "project",
       "title": "Projeler",
       "path": "projeler/",
@@ -164,18 +151,6 @@
       "resetFilterText": "Filtreleri sıfırla",
       "anilistButtonText": "AniList'te aç",
       "externalButtonText": "AniList'te aç"
-    },
-    "guide": {
-      "title": "Rehber",
-      "subtitle": "Technopat Sosyal üzerinde yayınladığım rehber ve incelemelerin kataloğu.",
-      "metaTitle": "Rehber · Tempestian",
-      "description": "Bayram Tempestian'ın Technopat Sosyal üzerinde yayınladığı rehberler ve teknik inceleme kataloğu.",
-      "searchPlaceholder": "Rehber başlığı, konu veya kategori ara...",
-      "emptyText": "Henüz rehber eklenmemiş veya aramayla eşleşen rehber yok.",
-      "footerText": "Rehber kartlarına tıkladığınızda Technopat Sosyal üzerindeki ilgili konuya yönlendirilirsiniz.",
-      "detailsText": "Ayrıntılar",
-      "resetFilterText": "Filtreleri sıfırla",
-      "externalButtonText": "Technopat Sosyal"
     },
     "project": {
       "title": "Projeler",

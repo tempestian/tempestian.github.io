@@ -656,7 +656,7 @@
     return true;
   }
 
-  async function githubGetLatestWorkflowRun(workflowFile = 'sync-guides.yml') {
+  async function githubGetLatestWorkflowRun(workflowFile = 'sync-anilist.yml') {
     if (!activeSession || !activeSession.pat) {
       throw new Error('GitHub Actions durumunu okumak için yetkilendirilmiş oturum gereklidir.');
     }

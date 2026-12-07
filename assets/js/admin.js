@@ -19,10 +19,7 @@
 //     kaynak linki eksik veya yeni sezonu çıkmış yapımları tek ekranda raporlar
 //     ve tek tıkla ⚡ Hızlı Sıralı Düzenleme kuyruğuna gönderir.
 //   * Tüm site JSON dosyalarını (`sections`, `anime`, `overrides`, `series`, `movies`,
-//     `manga`, `books`, `guides`) tek bir tarihli pakette indirir ve geri yükler.
-// - Adım 15 (TECHNOPAT SOSYAL YÖNLENDİRMELİ REHBER KATALOĞU `/rehber/`):
-//   * Rehberleri sitede makale olarak tutmak yerine başlık, özet, kategori ve
-//     Technopat Sosyal konu linkiyle (`url`) katalog olarak yönetir.
+//     `manga`, `books`) tek bir tarihli pakette indirir ve geri yükler.
 // - Adım 10 (ANILIST PROFİLİNDEN KOPUŞ & SIFIR-DEPOLAMA UZAKTAN KAPAK/VERİ ÇEKİCİ):
 //   * GitHub Pages depolama sınırını korumak için kapak görselleri repoya indirilmez;
 //     dış katalogların (AniList, IMDb/TVMaze, OpenLibrary) CDN URL'leri kullanılır.
@@ -34,9 +31,9 @@
 //   * Hem liste satırlarında hem düzenleme modalında hem de Hızlı Sıralı Düzenleme
 //     kuyruğunda tek tıkla "★ Başyapıt / Favori" işaretleme ve filtreleme.
 // - Adım 9 (EVRENSEL HIZLI SIRALI TOPLU DÜZENLEME MİMARİSİ — ContentAdapterRegistry & UniversalRapidQueue):
-//   * Bu mimari SADECE Anime için değil; ileride eklenecek Manga, Kitap, Dizi, Film ve Rehber
+//   * Bu mimari SADECE Anime için değil; ileride eklenecek Manga, Kitap, Dizi ve Film
 //     bölümleri için ortak bir Adaptör Deseni (Adapter Pattern) üzerine kurulmuştur.
-//   * Başka bir yapay zeka ileride yeni bir bölüm (ör. `manga`, `book`, `series`, `movie`, `guide`)
+//   * Başka bir yapay zeka ileride yeni bir bölüm (ör. `manga`, `book`, `series`, `movie`)
 //     eklediğinde sıfırdan hızlı düzenleme arayüzü YAZMAMALIDIR; yalnızca `CONTENT_ADAPTER_REGISTRY`
 //     içindeki ilgili adaptörün `dataFile` ve `subItemWeights` ayarlarını kullanması yeterlidir.
 // - Adım 7 & 8:
@@ -96,19 +93,6 @@
         status: 'active',
         icon: 'anime',
         showStrip: true
-      },
-      {
-        id: 'guide',
-        title: 'Rehber',
-        path: 'rehber/',
-        description: 'Technopat Sosyal rehber kataloğum',
-        subtitle: 'Technopat Sosyal üzerinde yayınladığım GNU/Linux, donanım ve yazılım rehberleri.',
-        data: 'data/guides.json',
-        countKey: 'guides',
-        unit: 'rehber',
-        status: 'active',
-        icon: 'guide',
-        showStrip: false
       },
       {
         id: 'project',
@@ -191,18 +175,6 @@
         anilistButtonText: "AniList'te aç",
         externalButtonText: "AniList'te aç"
       },
-      guide: {
-        title: 'Rehber',
-        subtitle: 'Technopat Sosyal üzerinde yayınladığım rehber ve incelemelerin kataloğu.',
-        metaTitle: 'Rehber · Tempestian',
-        description: "Bayram Tempestian'ın Technopat Sosyal üzerinde yayınladığı rehberler ve teknik inceleme kataloğu.",
-        searchPlaceholder: 'Rehber başlığı, konu veya kategori ara...',
-        emptyText: 'Henüz rehber eklenmemiş veya aramayla eşleşen rehber yok.',
-        footerText: 'Rehber kartlarına tıkladığınızda Technopat Sosyal üzerindeki ilgili konuya yönlendirilirsiniz.',
-        detailsText: 'Ayrıntılar',
-        resetFilterText: 'Filtreleri sıfırla',
-        externalButtonText: 'Technopat Sosyal'
-      },
       project: {
         title: 'Projeler',
         subtitle: 'Açık kaynak sistem yapılandırmaları, kabuk forkları ve yazılım projeleri kataloğu.',
@@ -271,7 +243,6 @@
     book: { id: 'book', title: 'Kitap', path: 'kitap/', description: 'Yakında', data: 'data/books.json', countKey: 'books', unit: 'kitap', status: 'soon', icon: 'book', showStrip: true },
     series: { id: 'series', title: 'Dizi', path: 'dizi/', description: 'Yakında', data: 'data/series.json', countKey: 'series', unit: 'dizi', status: 'soon', icon: 'series', showStrip: true },
     movie: { id: 'movie', title: 'Film', path: 'film/', description: 'Yakında', data: 'data/movies.json', countKey: 'movies', unit: 'film', status: 'soon', icon: 'movie', showStrip: true },
-    guide: { id: 'guide', title: 'Rehber', path: 'rehber/', description: 'Yakında', data: 'data/guides.json', countKey: 'guides', unit: 'rehber', status: 'soon', icon: 'guide', showStrip: false },
     project: { id: 'project', title: 'Projeler', path: 'projeler/', description: 'Açık kaynak projelerim ve forklarım', data: 'data/projects.json', countKey: 'projects', unit: 'proje', status: 'active', icon: 'code', showStrip: false }
   };
 
@@ -642,34 +613,6 @@
 
   function computeMediaStatsClient(items, rawConfig, mediaType = 'anime') {
     const list = Array.isArray(items) ? items : [];
-    if (mediaType === 'guide') {
-      const byStatus = {};
-      const genreCounts = new Map();
-      let favorites = 0;
-      let published = 0;
-      for (const it of list) {
-        if (!it) continue;
-        if (it.favorite) favorites++;
-        const st = it.status || 'completed';
-        byStatus[st] = (byStatus[st] || 0) + 1;
-        if (st === 'completed') published++;
-        for (const g of resolveEffectiveGenres(it, 'custom_only')) {
-          genreCounts.set(g, (genreCounts.get(g) || 0) + 1);
-        }
-      }
-      const genres = [...genreCounts.entries()]
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr'))
-        .map(([name, count]) => ({ name, count }));
-      return {
-        total: list.length,
-        published,
-        draft: list.length - published,
-        favorites,
-        byStatus,
-        genres
-      };
-    }
-
     if (mediaType === 'project') {
       const byStatus = {};
       const catCounts = new Map();
@@ -770,7 +713,7 @@
 
   function cleanMediaItemsForSave(items, mediaType = 'anime') {
     const list = Array.isArray(items) ? items : [];
-    if (mediaType === 'guide' || mediaType === 'project') {
+    if (mediaType === 'project') {
       return list.map(it => {
         const copy = { ...it };
         delete copy.parts;
@@ -871,7 +814,7 @@
     item.adminModified = true;
     adapter.saveItem(item);
     renderAnimeAdminPanel();
-    const favLabel = adapter.id === 'guide' ? '★ Öne Çıkan Rehber' : '★ Başyapıt / Favori';
+    const favLabel = adapter.id === 'project' ? '★ Öne Çıkan' : '★ Başyapıt / Favori';
     toast(item.favorite ? `"${item.title}" ${favLabel} olarak işaretlendi!` : `"${item.title}" öne çıkanlardan/favorilerden çıkarıldı.`);
   }
 
@@ -1231,7 +1174,6 @@
                 <option value="movie">🍿 Bölüm: Film</option>
                 <option value="manga">📖 Bölüm: Manga</option>
                 <option value="book">📚 Bölüm: Kitap</option>
-                <option value="guide">🧭 Bölüm: Rehber (Technopat Katalog)</option>
                 <option value="project">💻 Bölüm: Projeler &amp; Forklar</option>
               </select>
               <select id="admSectionStatusSelect" class="inp glass" style="width:auto;min-width:170px;font-weight:600" title="Seçili bölümün sitedeki yayın durumu (Yayında olmasa bile girdi ekleyebilir, istediğiniz zaman Yayında yapabilirsiniz)">
@@ -1423,7 +1365,6 @@
                   <option value="movie">🍿 Film</option>
                   <option value="manga">📖 Manga</option>
                   <option value="book">📚 Kitap</option>
-                  <option value="guide">🧭 Rehber (Technopat Katalog)</option>
                 </select>
               </label>
               <label class="field" style="flex:1.4">
@@ -1584,7 +1525,6 @@
               <button type="button" class="btn-chip" data-tpl-sec="book">+ Kitap</button>
               <button type="button" class="btn-chip" data-tpl-sec="series">+ Dizi</button>
               <button type="button" class="btn-chip" data-tpl-sec="movie">+ Film</button>
-              <button type="button" class="btn-chip" data-tpl-sec="guide">+ Rehber</button>
               <button type="button" class="btn-chip" data-tpl-sec="project">+ Projeler</button>
             </div>
             <div id="categoriesList" class="node-tree"></div>
@@ -1908,7 +1848,6 @@
                 <option value="movie">🍿 Film Verileri</option>
                 <option value="manga">📖 Manga Verileri</option>
                 <option value="book">📚 Kitap Verileri</option>
-                <option value="guide">🧭 Rehber Kataloğu</option>
               </select>
               <button type="button" class="btn-primary" id="startDiagBtn">🔍 Taramayı Başlat</button>
             </div>
@@ -1936,7 +1875,6 @@
                   <option value="movie">🍿 Film</option>
                   <option value="manga">📖 Manga</option>
                   <option value="book">📚 Kitap</option>
-                  <option value="guide">🧭 Rehber</option>
                 </select>
               </label>
               <label class="field" style="flex:1">
@@ -1997,7 +1935,6 @@
             <div class="form-actions" style="margin:0">
               <select id="commitHistoryFileSelect" class="inp glass" style="width:auto;min-width:165px;font-weight:650">
                 <option value="data/anime.json">📺 data/anime.json</option>
-                <option value="data/guides.json">🧭 data/guides.json</option>
                 <option value="data/projects.json">💻 data/projects.json</option>
                 <option value="data/series.json">🎬 data/series.json</option>
                 <option value="data/movies.json">🍿 data/movies.json</option>
@@ -2027,7 +1964,6 @@
                 <option value="movie">🍿 Film Verileri</option>
                 <option value="manga">📖 Manga Verileri</option>
                 <option value="book">📚 Kitap Verileri</option>
-                <option value="guide">🧭 Rehber Kataloğu</option>
               </select>
               <button type="button" class="btn-subtle" id="refreshHealthBtn">Denetimi Yenile</button>
             </div>
@@ -2039,7 +1975,7 @@
           <div class="card-head split-head">
             <div>
               <h2>Tek Tıkla Tam Yedekleme (Snapshot) ve Geri Yükleme Merkezi</h2>
-              <p>Sitedeki tüm JSON dosyalarını (<code>sections</code>, <code>anime</code>, <code>overrides</code>, <code>series</code>, <code>movies</code>, <code>manga</code>, <code>books</code>, <code>guides</code>) tek bir tarihli yedek paketinde indirin veya mevcut bir yedeği geri yükleyin.</p>
+              <p>Sitedeki tüm JSON dosyalarını (<code>sections</code>, <code>anime</code>, <code>overrides</code>, <code>series</code>, <code>movies</code>, <code>manga</code>, <code>books</code>, <code>projects</code>) tek bir tarihli yedek paketinde indirin veya mevcut bir yedeği geri yükleyin.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="btn-subtle" id="copyActiveSectionJsonBtn" title="Şu an seçili olan medya bölümünün güncel JSON verisini panoya kopyalar">📋 Seçili Bölümün JSON'unu Kopyala</button>
@@ -2109,7 +2045,7 @@
           <div class="card-head split-head">
             <div>
               <h2>📸 Sosyal Medya Görsel ve Paylaşım Stüdyosu</h2>
-              <p>Anime, Dizi, Film, Manga, Kitap ve Rehber arşiviniz için 2160p yüksek çözünürlüklü İnceleme Kartları, Sezon Karuselleri, Yıllık Özetler ve Katman Sıralamaları üretin.</p>
+              <p>Anime, Dizi, Film, Manga ve Kitap arşiviniz için 2160p yüksek çözünürlüklü İnceleme Kartları, Sezon Karuselleri, Yıllık Özetler ve Katman Sıralamaları üretin.</p>
             </div>
             <div class="form-actions insta-head-actions">
               <button type="button" class="btn-subtle" id="renderInstaBtn">🎨 Görseli Yenile</button>
@@ -2141,7 +2077,6 @@
                   <option value="movie">🍿 Film</option>
                   <option value="manga">📖 Manga</option>
                   <option value="book">📚 Kitap</option>
-                  <option value="guide">🧭 Rehber</option>
                 </select>
               </label>
 
@@ -2547,7 +2482,6 @@
                   <select id="nmIcon" class="inp glass">
                     <option value="code">code (Kod / Depo)</option>
                     <option value="anime">anime (TV / Ekran)</option>
-                    <option value="guide">guide (Rehber / Terminal)</option>
                     <option value="series">series (Dizi / Film Şeridi)</option>
                     <option value="movie">movie (Film / Klaket)</option>
                     <option value="manga">manga (Manga / Çizgi)</option>
@@ -2660,7 +2594,7 @@
                 <label class="field">
                   <span>Sayaç Birimi (unit)</span>
                   <input type="text" id="nmUnit" class="inp glass" placeholder="proje">
-                  <small>Örn: 'proje', 'anime', 'rehber', 'kitap'.</small>
+                  <small>Örn: 'proje', 'anime', 'kitap'.</small>
                 </label>
               </div>
             </div>
@@ -2681,7 +2615,7 @@
             <h3 style="font-size:1.02rem">🔍 Hızlı İçerik Arama &amp; Komut Paleti</h3>
             <button type="button" class="btn glass" id="closeCmdPaletteBtn" aria-label="Kapat">✕</button>
           </div>
-          <input type="search" id="admCmdSearchInput" class="inp glass" placeholder="Tüm bölümlerde içerik ara (Anime, Dizi, Film, Manga, Kitap, Rehber) veya komut yaz..." autocomplete="off">
+          <input type="search" id="admCmdSearchInput" class="inp glass" placeholder="Tüm bölümlerde içerik ara (Anime, Dizi, Film, Manga, Kitap) veya komut yaz..." autocomplete="off">
           <div id="admCmdResultsList" class="cmd-palette-list"></div>
           <div class="rq-kbd-hint" style="display:flex;justify-content:space-between;align-items:center">
             <span>İpucu: Herhangi bir esere tıklayarak doğrudan düzenleme penceresini açabilirsiniz.</span>
@@ -2745,7 +2679,6 @@
 
   const ACTIVE_SECTION_DESCRIPTIONS = {
     anime: 'İzlediğim animeler',
-    guide: 'Technopat Sosyal rehber kataloğum',
     series: 'İzlediğim diziler',
     movie: 'İzlediğim filmler',
     manga: 'Okuduğum mangalar',
@@ -2906,13 +2839,13 @@
       deletedIds: Array.isArray(rawOv && rawOv.deletedIds) ? [...rawOv.deletedIds] : []
     };
 
-    // Adım 12 & 15: Dizi, Film, Manga, Kitap ve Rehber veri dosyalarını yükle
+    // Adım 12: Dizi, Film, Manga, Kitap ve Proje veri dosyalarını yükle
     // Not: Tarayıcı önbelleğindeki eski/boş `tp_multimedia_preview` verisinin depodaki
-    // gerçek veriyi (`data/guides.json` vb.) gizlememesi için önce her zaman depodaki
+    // gerçek veriyi (`data/series.json` vb.) gizlememesi için önce her zaman depodaki
     // güncel JSON dosyası (`cache: 'no-store'`) okunur.
     let prevMulti = {};
     try { prevMulti = JSON.parse(localStorage.getItem('tp_multimedia_preview') || '{}') || {}; } catch (e) {}
-    for (const mType of ['series', 'movie', 'manga', 'book', 'guide', 'project']) {
+    for (const mType of ['series', 'movie', 'manga', 'book', 'project']) {
       const adapter = CONTENT_ADAPTER_REGISTRY[mType];
       if (!adapter) continue;
       let remoteM = null;
@@ -3045,10 +2978,10 @@
 
     const favOnBtn = $('#admBatchFavOnBtn');
     if (favOnBtn) {
-      favOnBtn.textContent = adapter.id === 'guide' ? '★ Öne Çıkan Yap' : '★ Başyapıt Yap';
+      favOnBtn.textContent = '★ Başyapıt Yap';
     }
     const scGrp = $('#admBatchScoreGroup');
-    if (scGrp) scGrp.hidden = adapter.id === 'guide';
+    if (scGrp) scGrp.hidden = false;
   }
 
   function renderAnimeAdminPanel() {
@@ -3132,20 +3065,6 @@
         rowUnitText: 'okunan sayfa',
         plusBtnText: '+1 Sayfa'
       },
-      guide: {
-        panelTitle: 'Technopat Sosyal Rehber Kataloğu ve Kategori Yönetimi',
-        panelSub: 'Sitenizde katalog olarak listelenen ve tıklandığında Technopat Sosyal konularınıza yönlendiren rehberlerinizi yönetin.',
-        searchLabel: 'Rehber Ara (Başlık, Kategori, Özet veya Technopat URL)',
-        searchPlaceholder: 'Örn: Linux, Arch, Windows 11, Donanım...',
-        emptyText: 'Filtreye uygun rehber bulunamadı.',
-        totalLabel: 'Listedeki Rehber',
-        consumedLabel: 'Yayındaki Rehber',
-        seasonLabel: 'Makale / Konu',
-        filmLabel: 'Ek Rehber',
-        unitStatLabel: 'Toplam Rehber',
-        rowUnitText: 'bölüm/konu',
-        plusBtnText: '+1'
-      },
       project: {
         panelTitle: 'Açık Kaynak Projeler, Forklar ve Sistem Yapılandırmaları Yönetimi',
         panelSub: 'Sitenizde listelenen GitHub projelerinizi, NixOS dotfile yapılandırmalarınızı, Quickshell/kabuk forklarınızı ve terminal kurulum komutlarınızı yönetin.',
@@ -3182,7 +3101,7 @@
         ['all', 'Tüm Durumlar'],
         ...adapter.statusOptions,
         ...(adapter.supportsNextBadge ? [['next', 'Devam Edilecekler']] : []),
-        ['fav', adapter.id === 'guide' ? '★ Öne Çıkan Rehberler' : '★ Başyapıtlar / Favoriler']
+        ['fav', adapter.id === 'project' ? '★ Öne Çıkanlar' : '★ Başyapıtlar / Favoriler']
       ];
       const sig = dynamicOptions.map(x => `${x[0]}:${x[1]}`).join('|');
       if (stFilterEl.dataset.sig !== sig) {
@@ -3221,10 +3140,7 @@
     if (trigBtn) {
       trigBtn.hidden = false;
       if (!trigBtn.disabled) {
-        if (adapter.id === 'guide') {
-          trigBtn.textContent = "🔄 Technopat'tan Rehberleri Çek (GitHub Actions)";
-          trigBtn.title = "Sadece siz tıkladığınızda çalışır: Technopat Sosyal'de Bayram Tempestian (#657641) tarafından açılan 'Rehber' ön ekli tüm konuları GitHub Actions ile çekip listeler";
-        } else if (adapter.id === 'project') {
+        if (adapter.id === 'project') {
           trigBtn.textContent = "💻 GitHub Proje Bilgilerini Güncelle";
           trigBtn.title = "Açık kaynak depoları ve fork bilgileri";
         } else if (adapter.id === 'anime') {
@@ -3242,16 +3158,7 @@
     const categorizedCount = list.filter(a => Array.isArray(a.customGenres) && a.customGenres.length > 0).length;
     const topGenreLabel = S.genres && S.genres.length ? `${S.genres[0].name} (${S.genres[0].count})` : 'Henüz seçilmedi';
 
-    if (adapter.id === 'guide') {
-      const publishedCount = list.filter(a => (a.status || 'completed') === 'completed').length;
-      statsBar.innerHTML = `
-        <div class="adm-stat-pill"><b>${list.length}</b><span>${uiMeta.totalLabel}</span></div>
-        <div class="adm-stat-pill"><b>${publishedCount}</b><span>${uiMeta.consumedLabel}</span></div>
-        <div class="adm-stat-pill"><b>★ ${S.favorites || 0}</b><span>Öne Çıkan Rehber</span></div>
-        <div class="adm-stat-pill"><b>${topGenreLabel}</b><span>Lider Kategori</span></div>
-        <div class="adm-stat-pill"><b>${categorizedCount} / ${list.length}</b><span>Kategorisi Seçilen</span></div>
-      `;
-    } else if (adapter.id === 'project') {
+    if (adapter.id === 'project') {
       const activeCount = list.filter(a => (a.status || 'completed') === 'completed').length;
       const forkCount = list.filter(a => Boolean(a.isFork)).length;
       statsBar.innerHTML = `
@@ -3397,27 +3304,26 @@
           <div class="anime-adm-title">
             <span class="adm-row-t"></span>
             <span class="src-badge ${isManual ? 'manual' : it.adminModified ? 'modified' : ''}">${sourceBadgeText}</span>
-            ${it.favorite ? `<span class="src-badge fav">★ ${(adapter.id === 'guide' || adapter.id === 'project') ? 'Öne Çıkan' : 'Başyapıt'}</span>` : ''}
+            ${it.favorite ? `<span class="src-badge fav">★ ${adapter.id === 'project' ? 'Öne Çıkan' : 'Başyapıt'}</span>` : ''}
             ${it.next ? '<span class="src-badge next">Devam edilecek</span>' : ''}
             <span class="adm-genre-pills"></span>
           </div>
           <div class="anime-adm-sub">
             <span style="display:inline-flex;align-items:center;gap:4px">Durum: <select class="inp glass adm-quick-status-sel" title="Durumu doğrudan değiştir">${(adapter.statusOptions || []).map(([v, l]) => `<option value="${v}" ${it.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
-            ${adapter.id === 'guide' && it.forumSection ? `<span>Bölüm: <b>${AdminSecurity.sanitizeText(it.forumSection, 50)}</b></span>` : ''}
             ${it.addedAt ? `<span>Tarih: <b>${AdminSecurity.sanitizeText(window.formatHybridDate ? window.formatHybridDate(it.addedAt) : it.addedAt, 20)}</b></span>` : ''}
-            ${(adapter.id === 'guide' || adapter.id === 'project') ? '' : `<span>Puan: <b>${effScore ? '★ ' + effScore : 'Puansız'}</b></span>`}
-            ${(adapter.id === 'guide' || adapter.id === 'project') ? '' : `<span>Parça: <b>${(it.parts || []).length}</b> (${doneEps} ${uiMeta.rowUnitText})</span>`}
+            ${adapter.id === 'project' ? '' : `<span>Puan: <b>${effScore ? '★ ' + effScore : 'Puansız'}</b></span>`}
+            ${adapter.id === 'project' ? '' : `<span>Parça: <b>${(it.parts || []).length}</b> (${doneEps} ${uiMeta.rowUnitText})</span>`}
             ${adapter.id === 'project' && it.language ? `<span>Dil: <b>${AdminSecurity.sanitizeText(it.language, 40)}</b></span>` : ''}
             ${adapter.id === 'project' && it.isFork ? `<span style="color:#ce93d8">Fork: <b>${AdminSecurity.sanitizeText(it.upstreamName || 'Kaynak', 60)}</b></span>` : ''}
             ${adapter.id === 'project' && it.branch ? `<span>Dal: <code>${AdminSecurity.sanitizeText(it.branch, 40)}</code></span>` : ''}
-            ${activePartLabel && (adapter.id !== 'guide' && adapter.id !== 'project') ? `<span class="adm-active-part">Aktif: <b></b></span>` : ''}
+            ${activePartLabel && adapter.id !== 'project' ? `<span class="adm-active-part">Aktif: <b></b></span>` : ''}
             <span class="adm-url-slot"></span>
           </div>
         </div>
         <div class="editor-item-actions">
-          <button type="button" class="fav-toggle-btn adm-fav-btn ${it.favorite ? 'on' : ''}" title="Favori / Başyapıt olarak işaretle">${it.favorite ? ((adapter.id === 'guide' || adapter.id === 'project') ? '★ Öne Çıkan' : '★ Başyapıt') : '☆'}</button>
-          <button type="button" class="quick-ep-btn adm-plus-ep-btn" ${(adapter.id === 'guide' || adapter.id === 'project') ? 'hidden' : ''} title="Aktif parçaya +1 ilerleme ekler">${uiMeta.plusBtnText}</button>
-          <button type="button" class="quick-ep-btn done adm-done-part-btn" ${(adapter.id === 'guide' || adapter.id === 'project') ? 'hidden' : ''} title="Aktif parçayı tamamlandı olarak işaretler">Tamamla</button>
+          <button type="button" class="fav-toggle-btn adm-fav-btn ${it.favorite ? 'on' : ''}" title="Favori / Başyapıt olarak işaretle">${it.favorite ? (adapter.id === 'project' ? '★ Öne Çıkan' : '★ Başyapıt') : '☆'}</button>
+          <button type="button" class="quick-ep-btn adm-plus-ep-btn" ${adapter.id === 'project' ? 'hidden' : ''} title="Aktif parçaya +1 ilerleme ekler">${uiMeta.plusBtnText}</button>
+          <button type="button" class="quick-ep-btn done adm-done-part-btn" ${adapter.id === 'project' ? 'hidden' : ''} title="Aktif parçayı tamamlandı olarak işaretler">Tamamla</button>
           <button type="button" class="btn-subtle adm-edit-btn">Düzenle</button>
           <button type="button" class="icon-btn del adm-del-btn" title="Sil / Hariç Tut">✕</button>
         </div>
@@ -3425,7 +3331,7 @@
       const img = row.querySelector('.anime-adm-poster');
       if (it.image) {
         img.src = resolvePreviewSrc(it.image);
-      } else if (adapter.id === 'guide' || adapter.id === 'project') {
+      } else if (adapter.id === 'project') {
         img.hidden = true;
       }
       row.querySelector('.adm-row-t').textContent = it.fullName || it.title || it.name;
@@ -3449,9 +3355,7 @@
         a.href = firstUrl;
         a.target = '_blank';
         a.rel = 'noopener';
-        if (adapter.id === 'guide') {
-          a.textContent = `Technopat Konusu (${it.threadId ? '#' + it.threadId : 'Link'}) ↗`;
-        } else if (adapter.id === 'project') {
+        if (adapter.id === 'project') {
           a.textContent = `GitHub Deposu (${it.fullName || it.name || 'Repo'}) ↗`;
         } else if (adapter.id === 'series') {
           a.textContent = 'IMDb / Dizi Linki ↗';
@@ -3621,11 +3525,9 @@
         ? '1. Kitap / Cilt'
         : adapter.id === 'manga'
           ? 'Ana Seri'
-          : adapter.id === 'guide'
-            ? 'Ana Rehber'
-            : '1. Sezon';
-    const defaultPartFormat = adapter.id === 'movie' ? 'MOVIE' : adapter.id === 'book' ? 'BOOK' : adapter.id === 'manga' ? 'MANGA' : adapter.id === 'guide' ? 'GUIDE' : 'TV';
-    const defaultPartEps = adapter.id === 'movie' || adapter.id === 'guide' ? 1 : adapter.id === 'book' ? 300 : 12;
+          : '1. Sezon';
+    const defaultPartFormat = adapter.id === 'movie' ? 'MOVIE' : adapter.id === 'book' ? 'BOOK' : adapter.id === 'manga' ? 'MANGA' : 'TV';
+    const defaultPartEps = adapter.id === 'movie' ? 1 : adapter.id === 'book' ? 300 : 12;
 
     state.editingDraft = existing ? structuredClone(existing) : {
       id: 'custom-' + Date.now(),
@@ -3659,7 +3561,7 @@
       ]
     };
 
-    if (isNew && (adapter.id === 'guide' || adapter.id === 'project')) {
+    if (isNew && adapter.id === 'project') {
       state.editingDraft.parts = [];
       delete state.editingDraft.anilistId;
       delete state.editingDraft.firstSeasonUrl;
@@ -3680,7 +3582,6 @@
         movie: 'Örn: Interstellar',
         manga: 'Örn: Berserk',
         book: 'Örn: Dune',
-        guide: 'Örn: Arch Linux Kurulum Rehberi',
         project: 'Örn: nixos-config veya iNiR'
       };
       $('#aeTitle').placeholder = titlePlaceholders[adapter.id] || 'Başlık girin...';
@@ -3699,7 +3600,6 @@
         movie: 'https://www.imdb.com/title/tt0816692/ veya tt0816692',
         manga: 'https://anilist.co/manga/30002/...',
         book: 'ISBN (Örn: 9789753638029) veya OpenLibrary URL',
-        guide: 'https://www.technopat.net/sosyal/konu/...',
         project: 'https://github.com/tempestian/nixos-config'
       };
       $('#aeFirstSeasonUrl').placeholder = urlPlaceholders[adapter.id] || 'https://...';
@@ -3711,14 +3611,13 @@
         movie: "Filmin IMDb linkini veya tt... ID'sini girin; yüksek çözünürlüklü afiş ve yıl bilgisi otomatik çekilir.",
         manga: "Manganın AniList URL'sini girin; kapak ve bölüm bilgileri otomatik çekilir.",
         book: "Kitabın ISBN numarasını veya adını girin; OpenLibrary üzerinden kapak ve yazar bilgisi çekilir.",
-        guide: "Technopat Sosyal'deki rehber konunuzun tam bağlantısını girin.",
         project: "Projenin veya forku olduğunuz deponun GitHub URL adresini girin."
       };
       $('#aeUrlFieldHint').textContent = urlHints[adapter.id] || '';
     }
     const fetchBtn = $('#fetchAnilistMetaBtn');
     if (fetchBtn) {
-      fetchBtn.hidden = adapter.id === 'guide' || adapter.id === 'project';
+      fetchBtn.hidden = adapter.id === 'project';
       fetchBtn.textContent = (adapter.id === 'series' || adapter.id === 'movie')
         ? "IMDb'den Kapak & Bilgi Çek"
         : adapter.id === 'book'
@@ -3737,7 +3636,7 @@
 
     const aeStatusEl = $('#aeStatus');
     if (aeStatusEl && Array.isArray(adapter.statusOptions)) {
-      const opts = (adapter.id === 'guide' || adapter.id === 'project')
+      const opts = adapter.id === 'project'
         ? [...adapter.statusOptions]
         : [['auto', 'Otomatik (Parçalardan Hesapla)'], ...adapter.statusOptions];
       aeStatusEl.innerHTML = opts.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
@@ -3745,7 +3644,7 @@
     const nextFieldWrap = $('#aeNext')?.closest('.field');
     if (nextFieldWrap) nextFieldWrap.hidden = !adapter.supportsNextBadge;
 
-    if ($('#aeScoreStudioWrap')) $('#aeScoreStudioWrap').hidden = adapter.id === 'guide' || adapter.id === 'project';
+    if ($('#aeScoreStudioWrap')) $('#aeScoreStudioWrap').hidden = adapter.id === 'project';
     if ($('#aeScoreStudioHeading')) $('#aeScoreStudioHeading').textContent = adapter.subItemHeading || 'Ağırlıklı Otomatik Puanlama';
     if ($('#aeScoreStudioSub')) {
       const scoreStudioSubs = {
@@ -3774,7 +3673,6 @@
         movie: 'Filmin kendi kategorilerini (Bilim Kurgu, Aksiyon, Dram, Suç & Noir vb.) seçin veya yeni kategori tanımlayın.',
         manga: 'Manganın kendi kategorilerini (Seinen, Shounen, Karanlık Fantezi vb.) seçin veya yeni kategori tanımlayın.',
         book: 'Kitabın kendi kategorilerini (Bilim Kurgu, Felsefe, Klasik, Tarih vb.) seçin veya yeni kategori tanımlayın.',
-        guide: 'Rehberin hangi konulara ait olduğunu (Linux & Sistem, Paket Yönetimi, Masaüstü & Özelleştirme, Donanım & Sürücü vb.) seçin veya yeni kategori tanımlayın.',
         project: 'Projenin ait olduğu teknolojileri ve kategorileri (NixOS, Quickshell, Wayland, Niri, Dotfiles vb.) seçin veya yeni kategori tanımlayın.'
       };
       $('#aeGenreStudioSub').textContent = genreStudioSubs[adapter.id] || '';
@@ -3787,12 +3685,11 @@
         movie: 'Örn: Bilim Kurgu, Aksiyon, Dram',
         manga: 'Örn: Seinen, Karanlık Fantezi, Aksiyon',
         book: 'Örn: Bilim Kurgu, Felsefe, Klasik',
-        guide: 'Örn: Linux & Sistem, Paket Yönetimi, Masaüstü & Özelleştirme',
         project: 'Örn: NixOS, Quickshell, Wayland, Niri, Dotfiles'
       };
       $('#aeGenresInput').placeholder = genrePlaceholders[adapter.id] || 'Kategorileri virgülle ayırın...';
     }
-    if ($('#aePartsSectionWrap')) $('#aePartsSectionWrap').hidden = adapter.id === 'guide' || adapter.id === 'project';
+    if ($('#aePartsSectionWrap')) $('#aePartsSectionWrap').hidden = adapter.id === 'project';
     if ($('#aePartsSectionHeading')) {
       const partHeadings = {
         anime: 'Bağlantılı İçerikler / Parçalar (Sezon, Film, Yan İçerik / OVA)',
@@ -3838,11 +3735,11 @@
     $('#aeCoverPreview').src = d.image ? resolvePreviewSrc(d.image) : '';
     if ($('#aeBanner')) $('#aeBanner').value = d.banner || '';
     const coverBoxEl = $('#aeCoverPreview')?.closest('.anime-edit-cover');
-    if (coverBoxEl) coverBoxEl.hidden = adapter.id === 'guide' || adapter.id === 'project';
+    if (coverBoxEl) coverBoxEl.hidden = adapter.id === 'project';
     const topGridEl = $('#aeCoverPreview')?.closest('.anime-edit-top');
-    if (topGridEl) topGridEl.style.gridTemplateColumns = (adapter.id === 'guide' || adapter.id === 'project') ? '1fr' : '';
-    if ($('#aeImageFieldWrap')) $('#aeImageFieldWrap').hidden = adapter.id === 'guide' || adapter.id === 'project';
-    if ($('#aeBannerFieldWrap')) $('#aeBannerFieldWrap').hidden = adapter.id === 'guide' || adapter.id === 'project';
+    if (topGridEl) topGridEl.style.gridTemplateColumns = adapter.id === 'project' ? '1fr' : '';
+    if ($('#aeImageFieldWrap')) $('#aeImageFieldWrap').hidden = adapter.id === 'project';
+    if ($('#aeBannerFieldWrap')) $('#aeBannerFieldWrap').hidden = adapter.id === 'project';
     if ($('#aeCoverPickerWrap')) {
       $('#aeCoverPickerWrap').hidden = true;
       $('#aeCoverPickerWrap').replaceChildren();
@@ -3938,10 +3835,7 @@
     const isFav = Boolean(state.editingDraft.favorite);
     btn.classList.toggle('on', isFav);
     const favLabel = $('#aeFavoriteFieldLabel');
-    if (adapter.id === 'guide') {
-      if (favLabel) favLabel.textContent = 'Öne Çıkarma & Rehber';
-      btn.textContent = isFav ? '★ Öne Çıkan Rehber (Seçili)' : '☆ Öne Çıkan İşaretle';
-    } else if (adapter.id === 'project') {
+    if (adapter.id === 'project') {
       if (favLabel) favLabel.textContent = 'Öne Çıkarma & Vitrin';
       btn.textContent = isFav ? '★ Öne Çıkan Proje (Seçili)' : '☆ Öne Çıkan Proje';
     } else {
@@ -4037,7 +3931,7 @@
   function renderCriteriaRatingStudio(mountEl, item, typeId, onScoreChange, customTitle, customSub) {
     if (!mountEl) return;
     mountEl.replaceChildren();
-    if (typeId === 'guide' || !window.TempestianRating) return;
+    if (!window.TempestianRating) return;
 
     const criteria = window.TempestianRating.CRITERIA[typeId] || window.TempestianRating.CRITERIA.anime;
     if (!criteria) return;
@@ -4402,7 +4296,7 @@
     if (!wrap || !state.editingDraft) return;
     wrap.replaceChildren();
     const adapter = getActiveAdminAdapter();
-    if (adapter.id === 'guide' || adapter.id === 'project') return;
+    if (adapter.id === 'project') return;
     const parts = state.editingDraft.parts || [];
 
     const isRead = adapter.id === 'book' || adapter.id === 'manga';
@@ -5171,15 +5065,7 @@
     } else {
       delete d.anilistId;
       const cleanExt = U(rawUrlInput, true);
-      if (adapter.id === 'guide') {
-        const tpMatch = cleanExt.match(/\/sosyal\/konu\/[^/?#]*\.(\d+)(?:\/|$)/i);
-        if (tpMatch) {
-          d.threadId = Number(tpMatch[1]);
-          if (isNew || String(d.id).startsWith('custom-')) d.id = 'tp-konu-' + d.threadId;
-        }
-        d.url = cleanExt;
-        delete d.firstSeasonUrl;
-      } else if (adapter.id === 'project') {
+      if (adapter.id === 'project') {
         d.url = cleanExt || ('https://github.com/tempestian/' + title.toLowerCase().replace(/[^a-z0-9_-]/g, '-'));
         const repoName = title.trim().split('/').pop().replace(/\s+/g, '-').toLowerCase();
         d.name = title.trim();
@@ -5203,14 +5089,14 @@
 
     const cleanImg = U($('#aeImage').value, true);
     if (cleanImg) d.image = cleanImg;
-    else if (adapter.id === 'guide' || adapter.id === 'project') delete d.image;
+    else if (adapter.id === 'project') delete d.image;
     else d.image = null;
 
     const cleanBanner = $('#aeBanner') ? U($('#aeBanner').value, true) : '';
     if (cleanBanner && adapter.id !== 'project') d.banner = cleanBanner;
     else delete d.banner;
 
-    if (adapter.id === 'guide' || adapter.id === 'project') {
+    if (adapter.id === 'project') {
       delete d.parts;
       delete d.score;
       delete d.lockedFields;
@@ -5282,7 +5168,7 @@
       if (adapter.id === 'project') {
         d.categories = customGenres;
         d.tags = customGenres;
-      } else if (adapter.id !== 'guide') {
+      } else {
         d.genres = customGenres;
       }
     } else {
@@ -5290,7 +5176,7 @@
       if (adapter.id === 'project') {
         d.categories = [];
         d.tags = [];
-      } else if (adapter.id !== 'guide') {
+      } else {
         delete d.genres;
       }
     }
@@ -5341,7 +5227,7 @@
     }
 
     if (adapter.extraMetaField && adapter.id !== 'project') {
-      const maxExtraLen = adapter.id === 'guide' ? 500 : 160;
+      const maxExtraLen = 160;
       d[adapter.extraMetaField.key] = S($('#aeExtraMetaInput').value, maxExtraLen);
     }
 
@@ -5380,9 +5266,7 @@
     renderAnimeAdminPanel();
     if (adapter.id === 'anime') renderOverridesEditor();
     if ($('#panelHealth') && !$('#panelHealth').hidden) renderHealthAuditor();
-    if (adapter.id === 'guide') {
-      toast(`"${d.title}" (Rehber) kaydedildi.`);
-    } else if (adapter.id === 'project') {
+    if (adapter.id === 'project') {
       toast(`"${d.title}" (Proje) kaydedildi.`);
     } else {
       toast(`"${d.title}" (${adapter.label}) kaydedildi (Puan: ${d.score ?? 'Puansız'}).`);
@@ -5393,7 +5277,7 @@
   // [AI-MIMARI-NOTU: ADIM 9 — ÇOKLU-MEDYA UYUMLU EVRENSEL HIZLI SIRALI DÜZENLEME MİMARİSİ]
   //
   // NEDEN BU MİMARİ KURULDU?
-  // Kullanıcı ileride siteye yalnızca Anime değil; Rehber (`guide`), Kitap (`book`),
+  // Kullanıcı ileride siteye yalnızca Anime değil; Kitap (`book`),
   // Manga (`manga`), Dizi (`series`) ve Film (`movie`) bölümleri ekleyecektir.
   // Başka bir yapay zeka modeli ileride bu bölümleri eklerken sıfırdan toplu düzenleme
   // ekranı YAZMAMALIDIR. Aşağıdaki `CONTENT_ADAPTER_REGISTRY` sözleşmesi (contract)
@@ -5403,7 +5287,7 @@
   //
   // YENİ BİR İÇERİK TÜRÜ EKLERKEN YAPAY ZEKANIN YAPMASI GEREKENLER:
   // 1. `CONTENT_ADAPTER_REGISTRY` içindeki ilgili adaptörün (`manga`, `book`, `series`,
-  //    `movie`, `guide`) `dataFile` yolundaki JSON dosyasını oluşturmak.
+  //    `movie`) `dataFile` yolundaki JSON dosyasını oluşturmak.
   // 2. Eğer o içerik türü farklı bir API'den (ör. TMDB, Google Books, OpenLibrary, MangaDex)
   //    veri çekiyorsa, yalnızca adaptörün `fetchExternalRelations(draft)` metodunu bağlamak.
   // 3. Kuyruk motoruna (`buildRapidQueue`, `renderRapidQueueCard`, `saveRapidQueueCurrentAndAdvance`)
@@ -5998,10 +5882,6 @@
     const wrap = $(isModal ? '#aeCoverPickerWrap' : '#rqCoverPickerWrap');
     if (!wrap) return;
     const adapter = isModal ? getActiveAdminAdapter() : getActiveAdapter();
-    if (adapter.id === 'guide') {
-      wrap.hidden = true;
-      return;
-    }
 
     wrap.hidden = false;
     wrap.replaceChildren();
@@ -6109,7 +5989,7 @@
     const wrap = $(isModal ? '#aeCoverPickerWrap' : '#rqCoverPickerWrap');
     const btn = $(isModal ? '#aeOpenCoverPickerBtn' : '#rqOpenCoverPickerBtn');
     const adapter = isModal ? getActiveAdminAdapter() : getActiveAdapter();
-    if (!wrap || adapter.id === 'guide') return;
+    if (!wrap) return;
 
     const existingCands = isModal ? (state.modalCoverCandidates || []) : (state.rqCoverCandidates || []);
     const rawQuery = isModal
@@ -6337,34 +6217,6 @@
       computeScore: (item) => resolveEffectiveScore(item, 'movie'),
       saveItem: (updatedItem) => saveMultiMediaItem('movie', updatedItem)
     },
-    guide: {
-      id: 'guide',
-      label: 'Rehber',
-      dataFile: 'data/guides.json',
-      countKey: 'guides',
-      titleLabel: 'Rehber Başlığı',
-      externalUrlLabel: 'Technopat Sosyal Konu Linki (URL)',
-      externalUrlField: 'url',
-      extraMetaField: { key: 'summary', label: 'Rehber Kısa Özeti / Açıklaması', placeholder: 'Bu rehberde neler anlatılıyor? (Katalog kartında görünür)' },
-      supportsNextBadge: false,
-      supportsAnilistGraph: false,
-      statusOptions: [
-        ['completed', 'Yayında'],
-        ['watching', 'Güncelleniyor'],
-        ['planned', 'Taslak']
-      ],
-      subItemHeading: 'Rehber Bölümleri / Adımları',
-      subItemWeights: { season: 1.0, movie: 0.5, other: 0.2 },
-      subItemUnitLabel: 'adım',
-      categoryGroups: [
-        { label: 'Rehber Kategorileri', items: ['Linux & Sistem', 'Paket Yönetimi', 'Masaüstü & Özelleştirme', 'Donanım & Sürücü', 'Yazılım & Araçlar', 'Oyun Rehberi', 'Yapay Zeka', 'Ağ & Güvenlik', 'İnceleme'] }
-      ],
-      getItems: () => ensureMultiMediaStore('guide').items,
-      getCustomCatalog: () => ensureMultiMediaStore('guide').customGenreCatalog,
-      addCustomCategory: (cat) => addMultiMediaCategory('guide', cat),
-      computeScore: () => null,
-      saveItem: (updatedItem) => saveMultiMediaItem('guide', updatedItem)
-    },
     project: {
       id: 'project',
       label: 'Proje',
@@ -6412,7 +6264,7 @@
   function saveMultiMediaItem(typeId, updatedItem) {
     const store = ensureMultiMediaStore(typeId);
     const idx = store.items.findIndex(x => x.id === updatedItem.id);
-    if (typeId === 'guide' || typeId === 'project') {
+    if (typeId === 'project') {
       delete updatedItem.score;
       delete updatedItem.parts;
       delete updatedItem.anilistId;
@@ -6471,7 +6323,7 @@
       tensura: JSON.parse(JSON.stringify(state.tensuraData || {})),
       multi: {}
     };
-    for (const mKey of ['series', 'movie', 'manga', 'book', 'guide', 'project']) {
+    for (const mKey of ['series', 'movie', 'manga', 'book', 'project']) {
       const items = state.multiMediaStore[mKey]?.items || [];
       state.initialSnapshots.multi[mKey] = items.map(it => ({
         id: it.id,
@@ -6659,7 +6511,7 @@
       });
     }
 
-    // 3. Çoklu Medya Verileri (series, movie, manga, book, guide)
+    // 3. Çoklu Medya Verileri (series, movie, manga, book, project)
     for (const [mKey, store] of Object.entries(state.multiMediaStore || {})) {
       if (store && store.dirty) {
         const adapter = CONTENT_ADAPTER_REGISTRY[mKey];
@@ -6788,7 +6640,6 @@
     if (fileNames.includes('data/movies.json')) parts.push('film');
     if (fileNames.includes('data/manga.json')) parts.push('manga');
     if (fileNames.includes('data/books.json')) parts.push('kitap');
-    if (fileNames.includes('data/guides.json')) parts.push('rehber');
     if (fileNames.includes('data/projects.json')) parts.push('proje');
     if (fileNames.includes('data/tensura-watch-order.json')) parts.push('tensura izleme sırası');
     if (hasConfig) parts.push('site ayarları');
@@ -7297,8 +7148,8 @@
 
     $('#rqPosterImg').src = d.image ? resolvePreviewSrc(d.image) : '';
     const rqPosterWrap = $('#rqPosterImg')?.closest('.rq-poster');
-    if (rqPosterWrap) rqPosterWrap.hidden = adapter.id === 'guide';
-    if ($('#rqOpenCoverPickerBtn')) $('#rqOpenCoverPickerBtn').hidden = adapter.id === 'guide';
+    if (rqPosterWrap) rqPosterWrap.hidden = false;
+    if ($('#rqOpenCoverPickerBtn')) $('#rqOpenCoverPickerBtn').hidden = false;
     if ($('#rqCoverPickerWrap')) {
       $('#rqCoverPickerWrap').hidden = true;
       $('#rqCoverPickerWrap').replaceChildren();
@@ -7313,14 +7164,10 @@
     if (favBtn) {
       const isFav = Boolean(d.favorite);
       favBtn.classList.toggle('on', isFav);
-      if (adapter.id === 'guide') {
-        favBtn.textContent = isFav ? '★ Öne Çıkan Rehber (Seçili)' : '☆ Öne Çıkan İşaretle';
-      } else {
-        favBtn.textContent = isFav ? '★ Başyapıt (Seçili)' : '☆ Başyapıt İşaretle';
-      }
+      favBtn.textContent = isFav ? '★ Başyapıt (Seçili)' : '☆ Başyapıt İşaretle';
     }
     if ($('#rqWeightedScoreBadge')) {
-      $('#rqWeightedScoreBadge').hidden = adapter.id === 'guide';
+      $('#rqWeightedScoreBadge').hidden = false;
     }
     if ($('#rqExternalUrlInput')) {
       const rqUrlPlaceholders = {
@@ -7328,8 +7175,7 @@
         series: 'https://www.imdb.com/title/tt... veya tt...',
         movie: 'https://www.imdb.com/title/tt... veya tt...',
         manga: 'https://anilist.co/manga/...',
-        book: 'ISBN veya OpenLibrary linki...',
-        guide: 'https://www.technopat.net/sosyal/konu/...'
+        book: 'ISBN veya OpenLibrary linki...'
       };
       $('#rqExternalUrlInput').placeholder = rqUrlPlaceholders[adapter.id] || 'https://...';
     }
@@ -7339,14 +7185,13 @@
         series: 'Bilim Kurgu, Suç & Polisiye, Dram...',
         movie: 'Bilim Kurgu, Aksiyon, Dram...',
         manga: 'Seinen, Karanlık Fantezi...',
-        book: 'Bilim Kurgu, Felsefe, Klasik...',
-        guide: 'Linux & Sistem, Paket Yönetimi, Masaüstü & Özelleştirme...'
+        book: 'Bilim Kurgu, Felsefe, Klasik...'
       };
       $('#rqGenresInput').placeholder = rqGenrePlaceholders[adapter.id] || 'Kategoriler...';
     }
     const fetchBtn = $('#rqFetchRelationsBtn');
     if (fetchBtn) {
-      fetchBtn.hidden = adapter.id === 'guide' || !adapter.supportsAnilistGraph;
+      fetchBtn.hidden = !adapter.supportsAnilistGraph;
       fetchBtn.textContent = adapter.id === 'anime'
         ? 'Linkten Kapak & Yan İçerikleri Çek'
         : adapter.id === 'series' || adapter.id === 'movie'
@@ -7355,7 +7200,7 @@
     }
     const subItemsContainer = $('#rqSubItemsList')?.closest('.genre-studio, .field-stack, div');
     if (subItemsContainer && $('#rqSubItemsHeading')) {
-      subItemsContainer.hidden = adapter.id === 'guide';
+      subItemsContainer.hidden = false;
     }
     renderRapidQueueGenres();
     const hasMultiplePartsRq = Array.isArray(d.parts) && d.parts.length > 1;
@@ -7441,10 +7286,6 @@
     if (!listEl || !d) return;
     listEl.replaceChildren();
 
-    if (adapter.id === 'guide') {
-      if (bulkChips) bulkChips.replaceChildren();
-      return;
-    }
     if (bulkChips) {
       bulkChips.replaceChildren();
       const lbl = document.createElement('span');
@@ -7634,15 +7475,10 @@
       const cleanU = U(rawUrl, true);
       d[adapter.externalUrlField] = cleanU;
       d.url = cleanU;
-      if (adapter.id === 'guide') {
-        const tpMatch = cleanU.match(/\/sosyal\/konu\/[^/?#]*\.(\d+)(?:\/|$)/i);
-        if (tpMatch) d.threadId = Number(tpMatch[1]);
-      }
     }
 
     if (adapter.extraMetaField) {
-      const maxLen = adapter.id === 'guide' ? 500 : 160;
-      d[adapter.extraMetaField.key] = S($('#rqExtraMetaInput').value, maxLen);
+      d[adapter.extraMetaField.key] = S($('#rqExtraMetaInput').value, 160);
     }
 
     const customGenres = [
@@ -7824,7 +7660,6 @@
             const parsed = JSON.parse(rawJsonStr);
             const mediaFileMap = {
               'data/projects.json': 'project',
-              'data/guides.json': 'guide',
               'data/series.json': 'series',
               'data/movies.json': 'movie',
               'data/manga.json': 'manga',
@@ -7888,13 +7723,11 @@
       const hasGenres = Array.isArray(it.customGenres) && it.customGenres.length > 0;
       if (!hasGenres) missingGenres.push(it);
 
-      if (typeId !== 'guide') {
-        const effScore = adapter.computeScore(it);
-        if (effScore == null && (it.status === 'completed' || it.status === 'watching')) {
-          missingScore.push(it);
-        }
-        if (!it.image) missingCover.push(it);
+      const effScore = adapter.computeScore(it);
+      if (effScore == null && (it.status === 'completed' || it.status === 'watching')) {
+        missingScore.push(it);
       }
+      if (!it.image) missingCover.push(it);
 
       const extUrl = it[adapter.externalUrlField || 'url'] || it.url || it.firstSeasonUrl || '';
       if (!extUrl) missingUrl.push(it);
@@ -7904,30 +7737,6 @@
         const hasUnwatched = parts.some(p => p.kind === 'season' && (p.watched || 0) === 0 && (p.release === 'FINISHED' || p.release === 'RELEASING'));
         if (it.next || hasUnwatched) unwatchedSequels.push(it);
       }
-    }
-
-    if (typeId === 'guide') {
-      const missingSummary = items.filter(it => !it.summary || !String(it.summary).trim());
-      return [
-        {
-          key: 'missing_genres',
-          title: 'Özel Kategorisi Seçilmemiş Rehberler',
-          desc: 'Henüz konu kategorisi (Linux & Sistem, Paket Yönetimi vb.) atanmamış rehberler.',
-          items: missingGenres
-        },
-        {
-          key: 'missing_summary',
-          title: 'Kısa Özeti Eksik Rehberler',
-          desc: 'Katalog kartında görünecek açıklama/özet metni boş olan rehberler.',
-          items: missingSummary
-        },
-        {
-          key: 'missing_url',
-          title: 'Technopat Sosyal Linki Eksik Rehberler',
-          desc: 'Technopat Sosyal konu bağlantısı girilmemiş rehberler.',
-          items: missingUrl
-        }
-      ];
     }
 
     const cards = [
@@ -8014,7 +7823,7 @@
         </div>
         <div class="health-sample-list"></div>
         <div class="form-actions" style="margin:0;display:grid;gap:6px">
-          ${grp.key === 'missing_cover' && cnt > 0 && typeId !== 'guide' ? `<button type="button" class="btn-primary health-autofetch-cover-btn" style="width:100%">🖼️ ${cnt} Kaydın Eksik Kapağını Otomatik Çek</button>` : ''}
+          ${grp.key === 'missing_cover' && cnt > 0 ? `<button type="button" class="btn-primary health-autofetch-cover-btn" style="width:100%">🖼️ ${cnt} Kaydın Eksik Kapağını Otomatik Çek</button>` : ''}
           <button type="button" class="btn-secondary health-queue-btn" ${cnt === 0 ? 'disabled' : ''} style="width:100%">
             ${cnt === 0 ? '✓ Eksik Kayıt Yok' : `⚡ ${cnt} Kaydı Hızlı Düzenleme Kuyruğuna Gönder`}
           </button>
@@ -8139,7 +7948,7 @@
   }
 
   function reindexAllCategories() {
-    const allMediaKeys = ['anime', 'series', 'movie', 'manga', 'book', 'guide', 'project'];
+    const allMediaKeys = ['anime', 'series', 'movie', 'manga', 'book', 'project'];
     let totalUniqueGenres = 0;
     let totalUsageCount = 0;
 
@@ -8245,7 +8054,7 @@
     if (!startBtn || !resultsArea) return;
 
     const chosenSec = secSelect ? secSelect.value : 'all';
-    const targetKeys = chosenSec === 'all' ? ['anime', 'series', 'movie', 'manga', 'book', 'guide', 'project'] : [chosenSec];
+    const targetKeys = chosenSec === 'all' ? ['anime', 'series', 'movie', 'manga', 'book', 'project'] : [chosenSec];
 
     const candidates = [];
     for (const key of targetKeys) {
@@ -8394,7 +8203,6 @@
         return !Array.isArray(it.customGenres) || it.customGenres.length === 0;
       }
       if (criteria === 'no_score') {
-        if (secKey === 'guide') return false;
         const sc = adapter.computeScore(it);
         return sc == null || Number(sc) <= 0;
       }
@@ -8479,10 +8287,8 @@
         if (!Array.isArray(it.customGenres)) it.customGenres = [];
         if (!it.customGenres.includes(tag)) {
           it.customGenres.push(tag);
-          if (secKey !== 'guide') {
-            if (!Array.isArray(it.genres)) it.genres = [];
-            if (!it.genres.includes(tag)) it.genres.push(tag);
-          }
+          if (!Array.isArray(it.genres)) it.genres = [];
+          if (!it.genres.includes(tag)) it.genres.push(tag);
           it.adminModified = true;
           updatedCount++;
         }
@@ -8498,10 +8304,6 @@
         }
       }
     } else if (action === 'recalc_score') {
-      if (secKey === 'guide') {
-        toast('Rehber kataloğunda puanlama modeli bulunmamaktadır.', 'warn');
-        return;
-      }
       for (const it of matched) {
         const eff = resolveEffectiveScore(it, secKey);
         if (eff != null) {
@@ -8558,7 +8360,7 @@
       anime: state.animeData,
       overrides: state.overrides
     };
-    for (const mKey of ['series', 'movie', 'manga', 'book', 'guide', 'project']) {
+    for (const mKey of ['series', 'movie', 'manga', 'book', 'project']) {
       const store = ensureMultiMediaStore(mKey);
       bundles[mKey] = {
         schemaVersion: 3,
@@ -8579,7 +8381,6 @@
         movie: (bundles.movie.items || []).length,
         manga: (bundles.manga.items || []).length,
         book: (bundles.book.items || []).length,
-        guide: (bundles.guide.items || []).length,
         project: (bundles.project.items || []).length
       },
       bundles
@@ -8662,7 +8463,7 @@
         state.overrides = b.overrides;
         state.dirtyOverrides = true;
       }
-      for (const mKey of ['series', 'movie', 'manga', 'book', 'guide', 'project']) {
+      for (const mKey of ['series', 'movie', 'manga', 'book', 'project']) {
         if (b[mKey] && Array.isArray(b[mKey].items)) {
           state.multiMediaStore[mKey] = {
             items: cleanMediaItemsForSave(b[mKey].items, mKey),
@@ -8690,7 +8491,6 @@
 
   const PAGE_TEXT_META = {
     anime: { label: 'Anime (/anime/)', extLabel: 'AniList Bağlantı Butonu Metni' },
-    guide: { label: 'Rehber (/rehber/)', extLabel: 'Kart Sağ Üst Kaynak Rozeti Metni' },
     project: { label: 'Projeler (/projeler/)', extLabel: 'Depo Bağlantı Butonu Metni' },
     series: { label: 'Dizi (/dizi/)', extLabel: "Detay Kartı Kaynak Butonu (Örn: IMDb'de aç)" },
     movie: { label: 'Film (/film/)', extLabel: "Detay Kartı Kaynak Butonu (Örn: IMDb'de aç)" },
@@ -8712,7 +8512,7 @@
     });
     if ($('#cfgPageCardHeading')) $('#cfgPageCardHeading').textContent = `${meta.label} Sayfası Metinleri`;
     if ($('#cfgAnimeExtBtnLabel')) $('#cfgAnimeExtBtnLabel').textContent = meta.extLabel;
-    if ($('#cfgAnimeResetWrap')) $('#cfgAnimeResetWrap').hidden = activeSec === 'guide';
+    if ($('#cfgAnimeResetWrap')) $('#cfgAnimeResetWrap').hidden = false;
 
     if ($('#cfgAnimeTitle')) $('#cfgAnimeTitle').value = pg.title ?? defPg.title ?? '';
     if ($('#cfgAnimeSubtitle')) $('#cfgAnimeSubtitle').value = pg.subtitle ?? defPg.subtitle ?? '';
@@ -8801,7 +8601,7 @@
           if (Array.isArray(it.customGenres) && it.customGenres.includes(tagName)) {
             const nextSet = new Set(it.customGenres.map(x => (x === tagName ? newName : x)));
             it.customGenres = [...nextSet];
-            if (adapter.id !== 'guide') it.genres = [...nextSet];
+            it.genres = [...nextSet];
             it.adminModified = true;
             affected++;
           }
@@ -8829,7 +8629,7 @@
         for (const it of items) {
           if (Array.isArray(it.customGenres) && it.customGenres.includes(tagName)) {
             it.customGenres = it.customGenres.filter(x => x !== tagName);
-            if (adapter.id !== 'guide') it.genres = [...it.customGenres];
+            it.genres = [...it.customGenres];
             it.adminModified = true;
             affected++;
           }
@@ -8879,7 +8679,6 @@
       { title: '+ Yeni Film Ekle', sub: 'Film bölümünde yeni kayıt penceresini açar', badge: 'Komut', run: () => { switchToMediaSectionAndOpen('movie', '__new__'); } },
       { title: '+ Yeni Manga Ekle', sub: 'Manga bölümünde yeni kayıt penceresini açar', badge: 'Komut', run: () => { switchToMediaSectionAndOpen('manga', '__new__'); } },
       { title: '+ Yeni Kitap Ekle', sub: 'Kitap bölümünde yeni kayıt penceresini açar', badge: 'Komut', run: () => { switchToMediaSectionAndOpen('book', '__new__'); } },
-      { title: '+ Yeni Rehber Ekle', sub: 'Rehber kataloğuna yeni Technopat konusu ekler', badge: 'Komut', run: () => { switchToMediaSectionAndOpen('guide', '__new__'); } },
       { title: '📊 Yönetim Özeti (Genel Bakış)', sub: 'İçerik metrikleri, veri denetimi ve sistem genel bakışı', badge: 'Panel', run: () => { switchAdminPanel('dashboard'); } },
       { title: '⚡ Hızlı Sıralı Düzenleme Ekranını Aç', sub: 'Kuyruk modunda hızlı kategori ve puan düzenleme', badge: 'Panel', run: () => { switchAdminPanel('rapid'); } },
       { title: '🌳 Bölümler & Düğümler (Nodes)', sub: 'Bölüm yapılandırması, URL yolları, sayfa metinleri ve durum yönetimi', badge: 'Panel', run: () => { switchAdminPanel('nodes'); } },
@@ -8910,7 +8709,7 @@
     }
 
     const mediaMatches = [];
-    for (const secKey of ['anime', 'series', 'movie', 'manga', 'book', 'guide', 'project']) {
+    for (const secKey of ['anime', 'series', 'movie', 'manga', 'book', 'project']) {
       const ad = CONTENT_ADAPTER_REGISTRY[secKey];
       if (!ad) continue;
       for (const it of (ad.getItems() || [])) {
@@ -8927,7 +8726,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cmd-palette-item';
-      const sc = (m.secKey !== 'guide' && m.secKey !== 'project') ? resolveEffectiveScore(m.item) : null;
+      const sc = m.secKey !== 'project' ? resolveEffectiveScore(m.item) : null;
       const cats = (m.item.customGenres || m.item.categories || []).slice(0, 3).join(', ');
       btn.innerHTML = `
         <div class="cmd-palette-left">
@@ -10111,14 +9910,13 @@
       ? '🟡 Önizleme Aktif (Tarayıcı Depolama)'
       : '🟢 Depoyla Eşitlenmiş (Canlı)';
 
-    const sectionKeys = ['anime', 'series', 'movie', 'manga', 'book', 'guide', 'project'];
+    const sectionKeys = ['anime', 'series', 'movie', 'manga', 'book', 'project'];
     const sectionMeta = {
       anime: { title: 'Anime Arşivi', icon: '📺', unit: 'anime', scoreLabel: 'Ortalama Puan', desc: 'Sezon & Film Ağırlıklı' },
       series: { title: 'Dizi Arşivi', icon: '🎬', unit: 'dizi', scoreLabel: 'Ortalama Puan', desc: 'Sezon & Bölüm Puanları' },
       movie: { title: 'Film Arşivi', icon: '🍿', unit: 'film', scoreLabel: 'Ortalama Puan', desc: 'Ana & Yan Film Puanları' },
       manga: { title: 'Manga Arşivi', icon: '📖', unit: 'manga', scoreLabel: 'Ortalama Puan', desc: 'Cilt & Bölüm Takibi' },
       book: { title: 'Kitap Arşivi', icon: '📚', unit: 'kitap', scoreLabel: 'Ortalama Puan', desc: 'Sayfa & Cilt Puanları' },
-      guide: { title: 'Rehber Kataloğu', icon: '🧭', unit: 'rehber', scoreLabel: 'Katalog Yayını', desc: 'Technopat Sosyal Kataloğu' },
       project: { title: 'Projeler & Forklar', icon: '💻', unit: 'proje', scoreLabel: 'Açık Kaynak', desc: 'NixOS & Masaüstü Depoları' }
     };
 
@@ -10138,10 +9936,7 @@
       totalAllItems += items.length;
 
       let scoreText = '—';
-      if (secKey === 'guide') {
-        const published = items.filter(it => it && it.status === 'completed').length;
-        scoreText = `${published} Yayında`;
-      } else if (secKey === 'project') {
+      if (secKey === 'project') {
         const active = items.filter(it => it && (it.status || 'completed') === 'completed').length;
         scoreText = `${active} Aktif`;
       } else {
@@ -10178,7 +9973,7 @@
         const hasGenres = (Array.isArray(it.customGenres) && it.customGenres.length > 0) || (Array.isArray(it.categories) && it.categories.length > 0);
         if (!hasGenres) secMissingGenres.push({ secKey, item: it });
 
-        if (secKey !== 'guide' && secKey !== 'project') {
+        if (secKey !== 'project') {
           const effScore = adapter.computeScore(it);
           if (effScore == null && (it.status === 'completed' || it.status === 'watching')) {
             secMissingScore.push({ secKey, item: it });
@@ -10255,7 +10050,7 @@
                 <div class="acp-attention-icon ok">✅</div>
                 <div>
                   <h3 style="margin:0 0 4px 0;font-size:1.05rem">%100 Veri Bütünlüğü Tamamlandı</h3>
-                  <p class="sub" style="margin:0;font-size:0.85rem">Tüm anime, dizi, film, manga, kitap ve rehber kayıtlarınızda kapaklar, puanlar ve özel tür kategorileri eksiksiz tanımlanmış.</p>
+                  <p class="sub" style="margin:0;font-size:0.85rem">Tüm anime, dizi, film, manga, kitap ve proje kayıtlarınızda kapaklar, puanlar ve özel tür kategorileri eksiksiz tanımlanmış.</p>
                 </div>
               </div>
               <div class="acp-attention-chips">
@@ -10419,7 +10214,7 @@
     if (resRapid) {
       resRapid.onclick = () => {
         let targetType = 'anime';
-        for (const k of ['anime', 'series', 'movie', 'manga', 'book', 'guide']) {
+        for (const k of ['anime', 'series', 'movie', 'manga', 'book']) {
           if (attentionIssues.bySection[k]?.total > 0) {
             targetType = k;
             break;
@@ -10548,7 +10343,7 @@
           const cur = new Set(Array.isArray(it.customGenres) ? it.customGenres : []);
           cur.add(cat);
           it.customGenres = [...cur];
-          if (adapter.id !== 'guide') it.genres = [...cur];
+          it.genres = [...cur];
           it.adminModified = true;
           count++;
         }
@@ -10576,7 +10371,7 @@
           if (cur.has(cat)) {
             cur.delete(cat);
             it.customGenres = [...cur];
-            if (adapter.id !== 'guide') it.genres = [...cur];
+            it.genres = [...cur];
             it.adminModified = true;
             count++;
           }
@@ -10618,7 +10413,7 @@
         }
         if (count > 0) {
           persistBatchChanges(adapter);
-          toast(`Seçili ${count} kayıt ${adapter.id === 'guide' ? '★ Öne Çıkan Rehber' : '★ Başyapıt'} olarak işaretlendi!`);
+          toast(`Seçili ${count} kayıt ★ Başyapıt olarak işaretlendi!`);
         }
       };
     }
@@ -10770,7 +10565,6 @@
     if ($('#admBatchApplyScoreBtn')) {
       $('#admBatchApplyScoreBtn').onclick = () => {
         const adapter = getActiveAdminAdapter();
-        if (adapter.id === 'guide') return;
         const rawVal = $('#admBatchScoreInp')?.value.trim();
         const sc = rawVal === '' ? null : Math.min(10, Math.max(0, Math.round(Number(rawVal) * 10) / 10));
         if (sc == null || isNaN(sc)) {
@@ -10906,11 +10700,7 @@
       if (!d.favorite) delete d.favorite;
       const favBtn = $('#rqFavoriteBtn');
       favBtn.classList.toggle('on', Boolean(d.favorite));
-      if (adapter.id === 'guide') {
-        favBtn.textContent = d.favorite ? '★ Öne Çıkan Rehber (Seçili)' : '☆ Öne Çıkan İşaretle';
-      } else {
-        favBtn.textContent = d.favorite ? '★ Başyapıt (Seçili)' : '☆ Başyapıt İşaretle';
-      }
+      favBtn.textContent = d.favorite ? '★ Başyapıt (Seçili)' : '☆ Başyapıt İşaretle';
     };
 
     $('#rqFetchRelationsBtn').onclick = async () => {
@@ -11090,72 +10880,6 @@
     $('#triggerActionsBtn').onclick = async () => {
       const adapter = getActiveAdminAdapter();
       const btn = $('#triggerActionsBtn');
-      if (adapter.id === 'guide') {
-        try {
-          if (btn) {
-            btn.disabled = true;
-            btn.textContent = '⏳ Technopat Rehberleri Çekiliyor...';
-          }
-          const triggerTime = Date.now() - 5000;
-          await AdminSecurity.githubTriggerWorkflow('sync-guides.yml', {
-            user_id: '657641',
-            username: 'Bayram Tempestian',
-            prefix_filter: 'Rehber'
-          });
-          toast("GitHub Actions (Technopat Sosyal 'Rehber' Senkronu) başlatıldı! Tamamlandığında liste otomatik güncellenecek...");
-
-          let attempts = 0;
-          const maxAttempts = 28;
-          const pollTimer = setInterval(async () => {
-            attempts++;
-            try {
-              const run = await AdminSecurity.githubGetLatestWorkflowRun('sync-guides.yml');
-              if (run && new Date(run.createdAt).getTime() >= triggerTime) {
-                if (btn) {
-                  btn.textContent = run.status === 'completed'
-                    ? "🔄 Technopat'tan Rehberleri Çek (GitHub Actions)"
-                    : `⏳ Technopat Taranıyor (${run.status})...`;
-                }
-                if (run.status === 'completed') {
-                  clearInterval(pollTimer);
-                  if (btn) btn.disabled = false;
-                  if (run.conclusion === 'success') {
-                    const session = AdminSecurity.getSessionInfo();
-                    const rawGuides = await AdminSecurity.githubGetFileAtRef('data/guides.json', (session && session.branch) || 'main');
-                    const parsedGuides = JSON.parse(rawGuides);
-                    const items = Array.isArray(parsedGuides.items) ? parsedGuides.items : (parsedGuides.guides || []);
-                    const store = ensureMultiMediaStore('guide');
-                    store.items = items;
-                    store.customGenreCatalog = Array.isArray(parsedGuides.customGenreCatalog) ? parsedGuides.customGenreCatalog : store.customGenreCatalog;
-                    store.stats = parsedGuides.stats || computeMediaStatsClient(items, state.animeData.statsConfig, 'guide');
-                    store.dirty = false;
-                    updateDirtyIndicator();
-                    renderAnimeAdminPanel();
-                    toast(`✅ Technopat Sosyal rehber senkronu tamamlandı! Toplam ${items.length} rehber listelendi.`);
-                  } else {
-                    toast(`GitHub Actions tamamlandı ancak durum: ${run.conclusion || 'bilinmiyor'}. Actions sekmesini kontrol edin.`, 'err');
-                  }
-                }
-              }
-            } catch (_) {}
-            if (attempts >= maxAttempts) {
-              clearInterval(pollTimer);
-              if (btn) {
-                btn.disabled = false;
-                btn.textContent = "🔄 Technopat'tan Rehberleri Çek (GitHub Actions)";
-              }
-            }
-          }, 6000);
-        } catch (err) {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = "🔄 Technopat'tan Rehberleri Çek (GitHub Actions)";
-          }
-          toast(err.message, 'err');
-        }
-        return;
-      }
-
       if (adapter.id === 'anime') {
         try {
           await AdminSecurity.githubTriggerWorkflow('sync-anilist.yml', { sync_mode: 'relations_only' });
@@ -11484,16 +11208,11 @@
             imgs: (state.animeData.anime || []).map(x => x.image).filter(Boolean).slice(0, 4)
           }
         };
-        for (const mKey of ['guide', 'series', 'movie', 'manga', 'book', 'project']) {
+        for (const mKey of ['series', 'movie', 'manga', 'book', 'project']) {
           const stStore = ensureMultiMediaStore(mKey);
           const mItems = stStore.items || [];
           const mStats = computeMediaStatsClient(mItems, state.animeData.statsConfig, mKey);
-          if (mKey === 'guide') {
-            summaries.guide = {
-              nums: [[mItems.length, 'rehber'], ...((mStats.genres && mStats.genres.length) ? [[mStats.genres.length, 'kategori']] : [])],
-              imgs: []
-            };
-          } else if (mKey === 'project') {
+          if (mKey === 'project') {
             summaries.project = {
               nums: [[mItems.length, 'proje'], [mItems.filter(p => p.isFork).length, 'çatal']],
               imgs: []

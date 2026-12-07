@@ -7,7 +7,7 @@
 // 1. JSON Sözdizimi Kontrolü: Her dosyanın bozulmadan geçerli JSON formatında olduğunu teyit eder.
 // 2. Şema ve Alan Bütünlüğü:
 //    - anime.json: Başlık, benzersiz ID, geçerli durum (status), parts dizisi ve istatistikler.
-//    - series/movies/books/manga/guides: items dizisi, ID, title, status ve tür alanları.
+//    - series/movies/books/manga: items dizisi, ID, title, status ve tür alanları.
 //    - sections.json: Kategori tanımları ve dosya yolları.
 // 3. Veri Kaybı Engelleme (Content Loss Guard):
 //    - Git geçmişiyle karşılaştırarak beklenmedik toplu silinmeleri (örn. API arızasından
@@ -164,7 +164,7 @@ function validateAnimeJson() {
 }
 
 // ----------------------------------------------------------------------------
-// 2. ÇOKLU MEDYA DOSYALARI (SERIES, MOVIES, BOOKS, MANGA, GUIDES) DOĞRULAMASI
+// 2. ÇOKLU MEDYA DOSYALARI (SERIES, MOVIES, BOOKS, MANGA, PROJECTS) DOĞRULAMASI
 // ----------------------------------------------------------------------------
 function validateMultiMediaFiles() {
   const files = [
@@ -172,7 +172,6 @@ function validateMultiMediaFiles() {
     'movies.json',
     'books.json',
     'manga.json',
-    'guides.json',
     'projects.json'
   ];
 
@@ -285,7 +284,6 @@ function validateCoreHtmlFiles() {
     'film/index.html',
     'kitap/index.html',
     'manga/index.html',
-    'rehber/index.html',
     'projeler/index.html',
     'istatistik/index.html',
     'zaman-tuneli/index.html'

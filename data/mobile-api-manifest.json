@@ -26,14 +26,6 @@
       "defaultInputs": {
         "sync_mode": "relations_only"
       }
-    },
-    "guideSync": {
-      "workflowFile": "sync-guides.yml",
-      "defaultInputs": {
-        "user_id": "657641",
-        "username": "Bayram Tempestian",
-        "prefix_filter": "Rehber"
-      }
     }
   },
   "sections": {
@@ -138,20 +130,6 @@
         "watching",
         "paused",
         "dropped",
-        "planned"
-      ]
-    },
-    "guide": {
-      "id": "guide",
-      "title": "Rehber",
-      "dataFile": "data/guides.json",
-      "itemsKey": "items",
-      "extraMetaField": "summary",
-      "unitLabel": "rehber",
-      "supportsScoring": false,
-      "statuses": [
-        "completed",
-        "watching",
         "planned"
       ]
     },

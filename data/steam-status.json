@@ -2,10 +2,19 @@
   "steamId": "76561199415059525",
   "personaName": "Tempestian",
   "avatar": "https://avatars.fastly.steamstatic.com/8f9816f51d7293088a0e21ef2fc1f6290577bc43_full.jpg",
-  "onlineState": "online",
-  "stateMessage": "Online",
-  "inGame": null,
+  "onlineState": "in-game",
+  "stateMessage": "Oyunda: Grand Theft Auto V Legacy",
+  "inGame": {
+    "name": "Grand Theft Auto V Legacy",
+    "appid": "271590",
+    "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg"
+  },
   "recentGames": [
+    {
+      "appid": "271590",
+      "name": "Grand Theft Auto V Legacy",
+      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg"
+    },
     {
       "appid": "2161700",
       "name": "Persona 3 Reload",
@@ -15,13 +24,8 @@
       "appid": "12210",
       "name": "Grand Theft Auto IV: The Complete Edition",
       "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/12210/header.jpg"
-    },
-    {
-      "appid": "2483190",
-      "name": "Forza Horizon 6",
-      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/2483190/header.jpg"
     }
   ],
   "profileUrl": "https://steamcommunity.com/profiles/76561199415059525/",
-  "updatedAt": "2026-12-09T00:45:36.615Z"
+  "updatedAt": "2026-12-09T12:30:42.881Z"
 }

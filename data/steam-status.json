@@ -2,10 +2,19 @@
   "steamId": "76561199415059525",
   "personaName": "Tempestian",
   "avatar": "https://avatars.fastly.steamstatic.com/8f9816f51d7293088a0e21ef2fc1f6290577bc43_full.jpg",
-  "onlineState": "offline",
-  "stateMessage": "Offline",
-  "inGame": null,
+  "onlineState": "in-game",
+  "stateMessage": "Oyunda: BLOODSTRIKE",
+  "inGame": {
+    "name": "BLOODSTRIKE",
+    "appid": "3199170",
+    "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/3199170/header.jpg"
+  },
   "recentGames": [
+    {
+      "appid": "3199170",
+      "name": "BLOODSTRIKE",
+      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/3199170/header.jpg"
+    },
     {
       "appid": "271590",
       "name": "Grand Theft Auto V Legacy",
@@ -15,13 +24,8 @@
       "appid": "2161700",
       "name": "Persona 3 Reload",
       "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/2161700/header.jpg"
-    },
-    {
-      "appid": "12210",
-      "name": "Grand Theft Auto IV: The Complete Edition",
-      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/12210/header.jpg"
     }
   ],
   "profileUrl": "https://steamcommunity.com/profiles/76561199415059525/",
-  "updatedAt": "2026-12-10T03:43:37.271Z"
+  "updatedAt": "2026-12-10T18:58:52.150Z"
 }

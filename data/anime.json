@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updated": "2026-12-06",
+  "updated": "2026-12-13",
   "source": "site-first:relations_only",
   "statsConfig": {
     "animeCountRule": "completed_season_or_movie",
@@ -6823,7 +6823,7 @@
         },
         {
           "id": 219714,
-          "name": "SPY×FAMILY Season 4",
+          "name": "SPY x FAMILY Season 4",
           "kind": "season",
           "format": "TV",
           "episodes": 0,

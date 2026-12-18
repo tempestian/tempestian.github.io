@@ -5,7 +5,23 @@
   "onlineState": "online",
   "stateMessage": "Çevrimiçi",
   "inGame": null,
-  "recentGames": [],
+  "recentGames": [
+    {
+      "appid": "3199170",
+      "name": "BLOODSTRIKE",
+      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/3199170/header.jpg"
+    },
+    {
+      "appid": "271590",
+      "name": "Grand Theft Auto V Legacy",
+      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg"
+    },
+    {
+      "appid": "2161700",
+      "name": "Persona 3 Reload",
+      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/2161700/header.jpg"
+    }
+  ],
   "profileUrl": "https://steamcommunity.com/profiles/76561199415059525/",
-  "updatedAt": "2026-12-18T11:03:09.632Z"
+  "updatedAt": "2026-12-18T16:47:57.883Z"
 }

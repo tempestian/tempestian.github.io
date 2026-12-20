@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updated": "2026-12-13",
+  "updated": "2026-12-20",
   "source": "site-first:relations_only",
   "statsConfig": {
     "animeCountRule": "completed_season_or_movie",
@@ -3096,22 +3096,22 @@
           "year": 2024
         },
         {
-          "id": 174871,
-          "name": "Haikyuu!!: VS Chiisana Kyojin",
-          "kind": "movie",
-          "format": "MOVIE",
-          "episodes": 1,
+          "id": 187261,
+          "name": "Haikyuu!!: Bakemono-tachi no Iku Tokoro",
+          "kind": "other",
+          "format": "SPECIAL",
+          "episodes": 0,
           "watched": 0,
           "status": "NONE",
           "release": "NOT_YET_RELEASED",
           "year": 2027
         },
         {
-          "id": 187261,
-          "name": "Haikyuu!!: Bakemono-tachi no Iku Tokoro",
-          "kind": "other",
-          "format": "SPECIAL",
-          "episodes": 0,
+          "id": 174871,
+          "name": "Haikyuu!!: VS Chiisana Kyojin",
+          "kind": "movie",
+          "format": "MOVIE",
+          "episodes": 1,
           "watched": 0,
           "status": "NONE",
           "release": "NOT_YET_RELEASED",
@@ -4577,13 +4577,13 @@
         {
           "id": 204429,
           "name": "Chainsaw Man: Shikaku-hen",
-          "kind": "other",
-          "format": null,
+          "kind": "season",
+          "format": "TV",
           "episodes": 0,
           "watched": 0,
           "status": "NONE",
           "release": "NOT_YET_RELEASED",
-          "year": null
+          "year": 2027
         }
       ],
       "addedAt": "2022-10",
@@ -6820,6 +6820,17 @@
             "enjoyment": 10
           },
           "adminModified": true
+        },
+        {
+          "id": 221348,
+          "name": "SPY×FAMILY THE MOVIE 2",
+          "kind": "movie",
+          "format": "MOVIE",
+          "episodes": 1,
+          "watched": 0,
+          "status": "NONE",
+          "release": "NOT_YET_RELEASED",
+          "year": 2027
         },
         {
           "id": 219714,
@@ -10684,7 +10695,7 @@
           "watched": 0,
           "status": "NONE",
           "release": "NOT_YET_RELEASED",
-          "year": null
+          "year": 2027
         }
       ],
       "addedAt": "2021-06",

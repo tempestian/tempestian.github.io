@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updated": "2026-12-20",
+  "updated": "2026-12-27",
   "source": "site-first:relations_only",
   "statsConfig": {
     "animeCountRule": "completed_season_or_movie",
@@ -9646,7 +9646,7 @@
           "episodes": 13,
           "watched": 0,
           "status": "NONE",
-          "release": "RELEASING",
+          "release": "FINISHED",
           "year": 2026
         }
       ],
@@ -10359,6 +10359,17 @@
             "enjoyment": 10
           },
           "adminModified": true
+        },
+        {
+          "id": 221468,
+          "name": "Tensei Shitara Slime Datta Ken 4th Season Part 5",
+          "kind": "season",
+          "format": "TV",
+          "episodes": 0,
+          "watched": 0,
+          "status": "NONE",
+          "release": "NOT_YET_RELEASED",
+          "year": 2028
         }
       ],
       "addedAt": "2021-12",

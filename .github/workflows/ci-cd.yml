@@ -10,7 +10,6 @@ on:
       - '*.html'
       - 'admin/**'
       - 'flappy-rimuru/**'
-      - 'dedektif/**'
       - '.github/workflows/ci-cd.yml'
   pull_request:
     branches: [main]
@@ -58,7 +57,7 @@ jobs:
       - name: JS & Betik Sözdizimi Kontrolü
         if: steps.check_bot.outputs.skip != 'true'
         run: |
-          for f in assets/js/*.js assets/js/flappy-rimuru/*.js dedektif/*.js scripts/*.mjs; do
+          for f in assets/js/*.js assets/js/flappy-rimuru/*.js scripts/*.mjs; do
             node --check "$f"
           done
 

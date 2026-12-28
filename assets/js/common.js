@@ -54,7 +54,8 @@
     anilist: '<path d="m11.9 2 9.6 18.5H16.8l-2.1-4.2H9.3l-2.1 4.2H2.5L11.9 2zm0 6.8-2.6 5.5h5.2l-2.6-5.5z"/>',
     heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="currentColor"/>',
     game: '<rect x="2.5" y="6.5" width="19" height="11" rx="4"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/>',
-    mewori: '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 3.5v17M11.5 8.5h4.5M11.5 12.5h4.5M11.5 16.5h3"/>'
+    mewori: '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 3.5v17M11.5 8.5h4.5M11.5 12.5h4.5M11.5 16.5h3"/>',
+    detective: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="M8.5 10.5h4"/>'
   };
   const icon = n => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || P.dot) + '</svg>';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -450,7 +451,8 @@
       {
         title: 'Eğlence',
         items: [
-          { id: 'flappy-rimuru', label: 'Flappy Rimuru', path: 'flappy-rimuru/', icon: 'game' }
+          { id: 'flappy-rimuru', label: 'Flappy Rimuru', path: 'flappy-rimuru/', icon: 'game' },
+          { id: 'dedektif', label: 'Tempest Dedektiflik', path: 'dedektif/', icon: 'detective', badge: 'Yeni' }
         ]
       },
       {

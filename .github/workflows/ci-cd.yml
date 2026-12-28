@@ -10,6 +10,7 @@ on:
       - '*.html'
       - 'admin/**'
       - 'flappy-rimuru/**'
+      - 'dedektif/**'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -62,6 +63,8 @@ jobs:
           node --check assets/js/guide.js
           node --check assets/js/admin.js
           for f in assets/js/flappy-rimuru/*.js; do node --check "$f"; done
+          for f in dedektif/*.js; do node --check "$f"; done
+          node --check scripts/dedektif-harita.mjs
 
       - name: Paylaşım Kartlarını Üret
         if: steps.check_bot.outputs.skip != 'true' && github.event_name != 'pull_request'

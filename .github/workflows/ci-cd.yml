@@ -11,6 +11,7 @@ on:
       - 'admin/**'
       - 'flappy-rimuru/**'
       - 'dedektif/**'
+      - '.github/workflows/ci-cd.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -57,14 +58,9 @@ jobs:
       - name: JS & Betik Sözdizimi Kontrolü
         if: steps.check_bot.outputs.skip != 'true'
         run: |
-          node --check assets/js/common.js
-          node --check assets/js/anime.js
-          node --check assets/js/media-page.js
-          node --check assets/js/guide.js
-          node --check assets/js/admin.js
-          for f in assets/js/flappy-rimuru/*.js; do node --check "$f"; done
-          for f in dedektif/*.js; do node --check "$f"; done
-          node --check scripts/dedektif-harita.mjs
+          for f in assets/js/*.js assets/js/flappy-rimuru/*.js dedektif/*.js scripts/*.mjs; do
+            node --check "$f"
+          done
 
       - name: Paylaşım Kartlarını Üret
         if: steps.check_bot.outputs.skip != 'true' && github.event_name != 'pull_request'

@@ -17,12 +17,13 @@ jobs:
     name: Steam Durum ve Oyun Senkronu
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Depoyu Klonla
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Node.js 22 Kurulumu
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -41,6 +42,7 @@ jobs:
             git commit -m "chore(steam): steam telemetri durumu güncellendi [skip ci]
 
           Co-authored-by: Gemini <200291788+gemini-code-assist@users.noreply.github.com>"
+            git pull --rebase origin main
             git push
           else
             echo "Değişiklik yok."

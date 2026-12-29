@@ -9,30 +9,55 @@ import path from 'path';
 const STEAM_ID = process.env.STEAM_ID || '76561199415059525';
 const STEAM_KEY = process.env.STEAM_API_KEY || '';
 
+function comparableSteamPayload(data) {
+  if (!data || typeof data !== 'object') return '';
+  return JSON.stringify({
+    steamId: data.steamId ?? null,
+    personaName: data.personaName ?? null,
+    avatar: data.avatar ?? null,
+    onlineState: data.onlineState ?? null,
+    stateMessage: data.stateMessage ?? null,
+    inGame: data.inGame ?? null,
+    recentGames: Array.isArray(data.recentGames) ? data.recentGames : [],
+    profileUrl: data.profileUrl ?? null
+  });
+}
+
 async function syncSteam() {
   console.log(`[Steam Sync] Senkronizasyon başlatılıyor (${STEAM_ID})...`);
 
+  const outPath = path.join(process.cwd(), 'data', 'steam-status.json');
+  let prevData = null;
+  if (fs.existsSync(outPath)) {
+    try {
+      prevData = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+    } catch (_) {}
+  }
+
   let steamData = {
     steamId: STEAM_ID,
-    personaName: 'Tempestian',
-    avatar: 'https://avatars.fastly.steamstatic.com/8f9816f51d7293088a0e21ef2fc1f6290577bc43_full.jpg',
-    onlineState: 'online',
-    stateMessage: 'Çevrimiçi',
+    personaName: prevData?.personaName || 'Tempestian',
+    avatar: prevData?.avatar || 'https://avatars.fastly.steamstatic.com/8f9816f51d7293088a0e21ef2fc1f6290577bc43_full.jpg',
+    onlineState: prevData?.onlineState || 'offline',
+    stateMessage: prevData?.stateMessage || 'Çevrimdışı',
     inGame: null,
-    recentGames: [],
+    recentGames: Array.isArray(prevData?.recentGames) ? prevData.recentGames : [],
     profileUrl: `https://steamcommunity.com/profiles/${STEAM_ID}/`,
     updatedAt: new Date().toISOString()
   };
+
+  let fetchedOk = false;
 
   try {
     // 1. Try Steam Web API if key is available
     if (STEAM_KEY) {
       const summaryUrl = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${encodeURIComponent(STEAM_KEY)}&steamids=${encodeURIComponent(STEAM_ID)}`;
-      const sRes = await fetch(summaryUrl);
+      const sRes = await fetch(summaryUrl, { signal: AbortSignal.timeout(10000) });
       if (sRes.ok) {
         const sJson = await sRes.json();
         const player = sJson?.response?.players?.[0];
         if (player) {
+          fetchedOk = true;
           steamData.personaName = player.personaname || steamData.personaName;
           steamData.avatar = player.avatarfull || steamData.avatar;
           if (player.gameextrainfo) {
@@ -52,8 +77,9 @@ async function syncSteam() {
 
       // Fetch recently played
       const recUrl = `https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v0001/?key=${encodeURIComponent(STEAM_KEY)}&steamid=${encodeURIComponent(STEAM_ID)}&count=5`;
-      const rRes = await fetch(recUrl);
+      const rRes = await fetch(recUrl, { signal: AbortSignal.timeout(10000) });
       if (rRes.ok) {
+        fetchedOk = true;
         const rJson = await rRes.json();
         const games = rJson?.response?.games || [];
         steamData.recentGames = games.map(g => ({
@@ -67,8 +93,9 @@ async function syncSteam() {
     } else {
       // 2. Keyless Mode: Fetch public miniprofile
       const accountId = (BigInt(STEAM_ID) - 76561197960265728n).toString();
-      const miniRes = await fetch(`https://steamcommunity.com/miniprofile/${accountId}/json`);
+      const miniRes = await fetch(`https://steamcommunity.com/miniprofile/${accountId}/json`, { signal: AbortSignal.timeout(10000) });
       if (miniRes.ok) {
+        fetchedOk = true;
         const mini = await miniRes.json();
         steamData.personaName = mini.persona_name || steamData.personaName;
         steamData.avatar = mini.avatar_url || steamData.avatar;
@@ -86,8 +113,9 @@ async function syncSteam() {
 
       // Fetch profile HTML for recent games and fallback status
       try {
-        const profRes = await fetch(`https://steamcommunity.com/profiles/${STEAM_ID}/`);
+        const profRes = await fetch(`https://steamcommunity.com/profiles/${STEAM_ID}/`, { signal: AbortSignal.timeout(10000) });
         if (profRes.ok) {
+          fetchedOk = true;
           const html = await profRes.text();
           const recentGames = [];
           const regex = /<div[^>]*class=\"recent_game\"[\s\S]*?<div class=\"game_name\">[\s\S]*?<a[^>]*href=\"[^\"]*\/app\/(\d+)\"[^>]*>([\s\S]*?)<\/a>/gi;
@@ -128,8 +156,9 @@ async function syncSteam() {
       // XML Fallback for status if still needed
       if (!steamData.inGame) {
         try {
-          const xmlRes = await fetch(`https://steamcommunity.com/profiles/${STEAM_ID}/?xml=1`);
+          const xmlRes = await fetch(`https://steamcommunity.com/profiles/${STEAM_ID}/?xml=1`, { signal: AbortSignal.timeout(10000) });
           if (xmlRes.ok) {
+            fetchedOk = true;
             const xml = await xmlRes.text();
             const stMatch = xml.match(/<onlineState>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/onlineState>/i);
             const msgMatch = xml.match(/<stateMessage>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/stateMessage>/i);
@@ -145,11 +174,22 @@ async function syncSteam() {
       }
     }
 
-    const outPath = path.join(process.cwd(), 'data', 'steam-status.json');
+    if (!fetchedOk) {
+      console.warn('[Steam Sync] Uzak kaynaklara erişilemedi, mevcut veri korunuyor.');
+      if (!prevData) process.exitCode = 1;
+      return;
+    }
+
+    if (prevData && comparableSteamPayload(prevData) === comparableSteamPayload(steamData)) {
+      console.log(`[Steam Sync] Değişiklik yok (Durum: ${steamData.onlineState} - ${steamData.stateMessage}).`);
+      return;
+    }
+
     fs.writeFileSync(outPath, JSON.stringify(steamData, null, 2) + '\n');
-    console.log(`[Steam Sync] Başarılı! Durum: ${steamData.onlineState} (${steamData.stateMessage})`);
+    console.log(`[Steam Sync] Güncellendi! Durum: ${steamData.onlineState} (${steamData.stateMessage})`);
   } catch (err) {
     console.error('[Steam Sync] Hata oluştu:', err);
+    if (!prevData) process.exitCode = 1;
   }
 }
 

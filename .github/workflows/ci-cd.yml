@@ -26,10 +26,11 @@ jobs:
   pipeline:
     name: Doğrulama ve Kart Senkronizasyonu
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.actor != 'github-actions[bot]'
     steps:
       - name: Depoyu Klonla
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
@@ -46,7 +47,7 @@ jobs:
 
       - name: Node.js 22 Kurulumu
         if: steps.check_bot.outputs.skip != 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -57,8 +58,9 @@ jobs:
       - name: JS & Betik Sözdizimi Kontrolü
         if: steps.check_bot.outputs.skip != 'true'
         run: |
+          shopt -s nullglob
           for f in assets/js/*.js assets/js/flappy-rimuru/*.js scripts/*.mjs; do
-            node --check "$f"
+            [ -f "$f" ] && node --check "$f"
           done
 
       - name: Paylaşım Kartlarını Üret

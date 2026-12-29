@@ -27,12 +27,13 @@ jobs:
   vault:
     name: Veri Arşivleme ve Sağlık Taraması
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Depoyu Klonla
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Node.js 22 Kurulumu
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -43,12 +44,13 @@ jobs:
         run: |
           mkdir -p vault-dist
           TAR_NAME="tempestian-data-$(date +'%Y-%m-%d').tar.gz"
-          tar -czf "vault-dist/${TAR_NAME}" data/ overrides.json
-          echo "ARCHIVE_PATH=vault-dist/${TAR_NAME}" >> $GITHUB_ENV
-          echo "BACKUP_TAG=backup-$(date +'%Y-%m-%d')" >> $GITHUB_ENV
+          tar -czf "vault-dist/${TAR_NAME}" data/
+          echo "ARCHIVE_PATH=vault-dist/${TAR_NAME}" >> "$GITHUB_ENV"
+          echo "BACKUP_TAG=backup-$(date +'%Y-%m-%d')" >> "$GITHUB_ENV"
+          ls -lh "vault-dist/${TAR_NAME}"
 
       - name: 90 Günlük Geçici Artifact Yükle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tempestian-data-backup-${{ github.run_id }}
           path: vault-dist/
@@ -59,25 +61,51 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$BACKUP_TAG" "$ARCHIVE_PATH" \
-            --title "Veri Kasası Yedeği ($(date +'%d.%m.%Y'))" \
-            --notes "Tempestian katalog ve kural verilerinin (data/ ve overrides.json) otomatik kalıcı yedeği." \
-            --clobber || echo "Release oluşturulamadı veya zaten mevcut."
+          if gh release view "$BACKUP_TAG" >/dev/null 2>&1; then
+            echo "Release $BACKUP_TAG zaten mevcut, arşiv dosyası güncelleniyor..."
+            gh release upload "$BACKUP_TAG" "$ARCHIVE_PATH" --clobber
+          else
+            gh release create "$BACKUP_TAG" "$ARCHIVE_PATH" \
+              --title "Veri Kasası Yedeği ($(date +'%d.%m.%Y'))" \
+              --notes "Tempestian katalog ve kural verilerinin (data/ ve data/overrides.json) otomatik kalıcı yedeği."
+          fi
 
       - name: Görsel ve Veri Sağlık Denetimi (Örnekleme)
         if: github.event.inputs.check_links != 'false'
         run: |
-          node -e "
-          const fs = require('fs');
-          console.log('Sağlık kontrolü başlatılıyor...');
-          const files = ['data/anime.json', 'data/movies.json', 'data/series.json', 'data/manga.json', 'data/books.json'];
-          let totalChecked = 0;
-          for (const f of files) {
-            if (!fs.existsSync(f)) continue;
-            const data = JSON.parse(fs.readFileSync(f, 'utf8'));
-            const items = data.anime || data.movies || data.series || data.manga || data.books || data.items || [];
-            console.log(f + ': ' + items.length + ' kayıt incelendi.');
-            totalChecked += items.length;
-          }
-          console.log('Toplam ' + totalChecked + ' kayıt kontrol edildi. Kritik veri hatası saptanmadı.');
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            const files = ['data/anime.json', 'data/movies.json', 'data/series.json', 'data/manga.json', 'data/books.json'];
+            const urls = new Set();
+            let totalChecked = 0;
+            for (const f of files) {
+              if (!fs.existsSync(f)) continue;
+              const data = JSON.parse(fs.readFileSync(f, 'utf8'));
+              const items = data.anime || data.movies || data.series || data.manga || data.books || data.items || [];
+              console.log(f + ': ' + items.length + ' kayıt incelendi.');
+              totalChecked += items.length;
+              for (const it of items) {
+                if (typeof it.image === 'string' && /^https?:\/\//.test(it.image)) urls.add(it.image);
+                if (typeof it.banner === 'string' && /^https?:\/\//.test(it.banner)) urls.add(it.banner);
+              }
+            }
+            const sample = [...urls].slice(0, 25);
+            let ok = 0, broken = 0;
+            for (const url of sample) {
+              try {
+                let res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
+                if (res.status === 405 || res.status === 403) {
+                  res = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(8000) });
+                }
+                if (res.ok) ok++;
+                else {
+                  broken++;
+                  console.log('::warning::Link hatası (' + res.status + '): ' + url);
+                }
+              } catch (e) {
+                broken++;
+                console.log('::warning::Link erişilemedi (' + e.message + '): ' + url);
+              }
+            }
+            console.log('Toplam ' + totalChecked + ' kayıt incelendi; ' + sample.length + ' örnek URL tarandı (' + ok + ' OK, ' + broken + ' uyarı).');
           "

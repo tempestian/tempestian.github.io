@@ -381,7 +381,8 @@ async function syncMangaItem(item) {
 // ANA ÇOKLU-MEDYA SENKRONİZASYON AKIŞI
 // ----------------------------------------------------------------------------
 export async function syncAllMultimedia() {
-  console.log('⚡ [Tempestian Multi-Provider Sync]: Başlatılıyor...');
+  const forceSync = process.env.FORCE_SYNC === 'true' || process.argv.includes('--force');
+  console.log(`⚡ [Tempestian Multi-Provider Sync]: Başlatılıyor...${forceSync ? ' (force)' : ''}`);
 
   const SECTIONS = [
     { key: 'series', file: path.join(ROOT, 'data/series.json'), handler: syncSeriesItem },
@@ -391,6 +392,7 @@ export async function syncAllMultimedia() {
   ];
 
   let totalUpdated = 0;
+  let anyChanged = false;
 
   for (const sec of SECTIONS) {
     if (!fs.existsSync(sec.file)) continue;
@@ -408,6 +410,9 @@ export async function syncAllMultimedia() {
       continue;
     }
 
+    const prevItemsJson = JSON.stringify(items);
+    const prevStatsJson = JSON.stringify(jsonDoc.stats || null);
+
     console.log(`🔍 [${sec.key}]: ${items.length} yapım senkronize ediliyor...`);
     const newItems = [];
     for (const it of items) {
@@ -421,7 +426,6 @@ export async function syncAllMultimedia() {
     }
 
     jsonDoc.items = newItems;
-    jsonDoc.updated = new Date().toISOString().slice(0, 10);
 
     // İstatistik özeti güncelleme
     let watchedCount = 0, epCount = 0, favCount = 0;
@@ -441,16 +445,30 @@ export async function syncAllMultimedia() {
       jsonDoc.stats.favorites = favCount;
     }
 
+    const itemsChanged = JSON.stringify(newItems) !== prevItemsJson;
+    const statsChanged = JSON.stringify(jsonDoc.stats || null) !== prevStatsJson;
+
+    if (!forceSync && !itemsChanged && !statsChanged) {
+      console.log(`= [${sec.key}]: Değişiklik yok, dosya yazılmadı.`);
+      continue;
+    }
+
+    jsonDoc.updated = new Date().toISOString().slice(0, 10);
     fs.writeFileSync(sec.file, JSON.stringify(jsonDoc, null, 2) + '\n', 'utf8');
     totalUpdated += newItems.length;
+    anyChanged = true;
     console.log(`✓ [${sec.key}]: ${newItems.length} yapım güncellendi ve kaydedildi.`);
   }
 
-  // Sosyal medya kartlarını eşzamanlı yenile
-  console.log('🌐 [Sosyal Medya Kartları]: Güncelleniyor...');
-  await generateShareCards();
+  // Sosyal medya kartlarını yalnızca değişiklik varsa veya force modda yenile
+  if (anyChanged || forceSync) {
+    console.log('🌐 [Sosyal Medya Kartları]: Güncelleniyor...');
+    await generateShareCards();
+  } else {
+    console.log('🌐 [Sosyal Medya Kartları]: Veri değişmediği için atlandı.');
+  }
 
-  console.log(`✨ [Multi-Provider Sync Tamamlandı]: Toplam ${totalUpdated} kayıt işlendi.`);
+  console.log(`✨ [Multi-Provider Sync Tamamlandı]: Toplam ${totalUpdated} kayıt güncellendi.`);
 }
 
 // Doğrudan CLI'dan çalıştırılıyorsa

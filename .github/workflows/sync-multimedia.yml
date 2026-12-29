@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       force_sync:
-        description: 'Tüm kategorileri zorla tara'
+        description: 'Değişiklik olmasa da tarih ve kartları yeniden yaz'
         required: false
-        default: true
+        default: false
         type: boolean
 
 permissions:
@@ -28,39 +28,25 @@ jobs:
     name: Çoklu Sağlayıcı API Senkronu
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Depoyu Klonla
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-
-      - name: Bot Commit Kontrolü
-        id: check_bot
-        run: |
-          LAST_AUTHOR=$(git log -1 --pretty=format:'%an')
-          LAST_MSG=$(git log -1 --pretty=format:'%s')
-          if ([ "$LAST_AUTHOR" = "github-actions[bot]" ] || echo "$LAST_MSG" | grep -q "\[skip ci\]") && [ "${{ github.event_name }}" = "push" ]; then
-            echo "skip=true" >> $GITHUB_OUTPUT
-          else
-            echo "skip=false" >> $GITHUB_OUTPUT
-          fi
+        uses: actions/checkout@v7
 
       - name: Node.js 22 Kurulumu
-        if: steps.check_bot.outputs.skip != 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Çoklu Sağlayıcı API Senkronu (IMDb, TVMaze, OpenLibrary, AniList)
-        if: steps.check_bot.outputs.skip != 'true'
+        env:
+          FORCE_SYNC: ${{ github.event.inputs.force_sync || 'false' }}
         run: node scripts/sync-multimedia.mjs
 
       - name: Veri Bütünlüğü Doğrulaması
-        if: steps.check_bot.outputs.skip != 'true'
         run: node scripts/validate-data.mjs
 
       - name: Değişiklik Varsa Kaydet ve Gönder
-        if: steps.check_bot.outputs.skip != 'true'
         run: |
           for p in data/series.json data/movies.json data/books.json data/manga.json d f m k; do
             [ -e "$p" ] && git add "$p"

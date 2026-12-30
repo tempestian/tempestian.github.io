@@ -2,10 +2,15 @@
   "steamId": "76561199415059525",
   "personaName": "Tempestian",
   "avatar": "https://avatars.fastly.steamstatic.com/8f9816f51d7293088a0e21ef2fc1f6290577bc43_full.jpg",
-  "onlineState": "online",
-  "stateMessage": "Online",
+  "onlineState": "offline",
+  "stateMessage": "Offline",
   "inGame": null,
   "recentGames": [
+    {
+      "appid": "1546990",
+      "name": "Grand Theft Auto: Vice City - The Definitive Edition",
+      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/1546990/header.jpg"
+    },
     {
       "appid": "3199170",
       "name": "BLOODSTRIKE",
@@ -15,13 +20,8 @@
       "appid": "271590",
       "name": "Grand Theft Auto V Legacy",
       "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg"
-    },
-    {
-      "appid": "2161700",
-      "name": "Persona 3 Reload",
-      "header": "https://cdn.cloudflare.steamstatic.com/steam/apps/2161700/header.jpg"
     }
   ],
   "profileUrl": "https://steamcommunity.com/profiles/76561199415059525/",
-  "updatedAt": "2026-12-30T11:40:47.996Z"
+  "updatedAt": "2026-12-30T18:44:00.757Z"
 }

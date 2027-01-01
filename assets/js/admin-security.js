@@ -379,10 +379,94 @@
     }
   } catch (e) {}
 
+  const API_BASE = (() => {
+    const r = (document.body && document.body.dataset && document.body.dataset.root) || '../';
+    return r + 'api/';
+  })();
+
+  let serverCsrfToken = '';
+
+  function pathToDatasetSlug(path) {
+    const m = String(path || '').replace(/^\/+/, '').match(/^data\/([a-z0-9-]+)\.json$/i);
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  async function checkServerSession() {
+    try {
+      const res = await fetch(API_BASE + 'auth/me', { credentials: 'same-origin', cache: 'no-store' });
+      if (!res.ok) return { available: false, configured: false, authenticated: false };
+      const j = await res.json();
+      if (j && j.csrfToken) serverCsrfToken = j.csrfToken;
+      if (j && j.authenticated && j.user) {
+        activeSession = {
+          mode: 'server',
+          username: j.user.username || 'tempestian',
+          repoOwner: 'tempestian',
+          repoName: 'tempestian.com (MySQL)',
+          branch: 'production',
+          pat: '__server_session__',
+          unlockedAt: Date.now()
+        };
+        resetIdleTimer();
+      }
+      return {
+        available: true,
+        configured: Boolean(j && j.configured),
+        authenticated: Boolean(j && j.authenticated),
+        user: (j && j.user) || null,
+        sessionInfo: activeSession ? getSessionInfo() : null
+      };
+    } catch (e) {
+      return { available: false, configured: false, authenticated: false };
+    }
+  }
+
+  async function unlockWithServer(username, password) {
+    const rl = checkRateLimit();
+    if (!rl.ok) throw new Error(`Çok fazla başarısız deneme. Lütfen ${rl.waitSec} saniye bekleyin.`);
+    const res = await fetch(API_BASE + 'auth/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: String(username || '').trim(), password: String(password || '') })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok) {
+      recordFailedAttempt();
+      throw new Error(j.error || `Sunucu girişi başarısız (${res.status}).`);
+    }
+    clearFailedAttempts();
+    serverCsrfToken = j.csrfToken || '';
+    activeSession = {
+      mode: 'server',
+      username: (j.user && j.user.username) || username || 'tempestian',
+      repoOwner: 'tempestian',
+      repoName: 'tempestian.com (MySQL)',
+      branch: 'production',
+      pat: '__server_session__',
+      unlockedAt: Date.now()
+    };
+    resetIdleTimer();
+    return getSessionInfo();
+  }
+
+  function getCsrfToken() {
+    return serverCsrfToken;
+  }
+
+  function isServerMode() {
+    return Boolean(activeSession && activeSession.mode === 'server');
+  }
+
   function lockSession(reason = '') {
+    const wasServer = isServerMode();
     persistActiveSession(null);
+    serverCsrfToken = '';
     clearTimeout(idleTimer);
     idleTimer = 0;
+    if (wasServer) {
+      fetch(API_BASE + 'auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    }
     if (typeof onLockCallback === 'function') onLockCallback(reason);
   }
 
@@ -525,11 +609,25 @@
 
   async function githubGetFile(path) {
     if (!activeSession || !activeSession.pat) {
-      throw new Error('GitHub API işlemi için yetkilendirilmiş oturum gereklidir.');
+      throw new Error('Veri işlemi için yetkilendirilmiş oturum gereklidir.');
     }
     resetIdleTimer();
-    const { repoOwner, repoName, branch, pat } = activeSession;
     const cleanPath = String(path).replace(/^\/+/, '');
+    if (activeSession.mode === 'server') {
+      const slug = pathToDatasetSlug(cleanPath);
+      if (!slug) return null;
+      const res = await fetch(API_BASE + 'data/' + encodeURIComponent(slug), {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`Sunucu okuma hatası (${res.status})`);
+      const content = await res.text();
+      const sha = res.headers.get('X-Data-Sha') || '';
+      if (sha) cacheFileSha(cleanPath, sha);
+      return { sha, content, raw: { sha, source: res.headers.get('X-Data-Source') || 'mysql' } };
+    }
+    const { repoOwner, repoName, branch, pat } = activeSession;
     const url = `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/contents/${cleanPath}?ref=${encodeURIComponent(branch)}`;
     const res = await fetch(url, {
       headers: {
@@ -556,11 +654,35 @@
 
   async function githubPutFile(path, contentStrOrBytes, message, isBinary = false, expectedSha = null) {
     if (!activeSession || !activeSession.pat) {
-      throw new Error('GitHub API üzerinden kaydetmek için yetkilendirilmiş oturum gereklidir.');
+      throw new Error('Kaydetmek için yetkilendirilmiş oturum gereklidir.');
     }
     resetIdleTimer();
-    const { repoOwner, repoName, branch, pat } = activeSession;
     const cleanPath = String(path).replace(/^\/+/, '');
+    if (activeSession.mode === 'server') {
+      const slug = pathToDatasetSlug(cleanPath);
+      if (!slug) throw new Error(`Sunucu modunda bu dosya yazılamaz: ${cleanPath}`);
+      const targetSha = expectedSha !== null ? expectedSha : getCachedFileSha(cleanPath);
+      const res = await fetch(API_BASE + 'admin/data/' + encodeURIComponent(slug), {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': serverCsrfToken
+        },
+        body: JSON.stringify({
+          content: typeof contentStrOrBytes === 'string' ? contentStrOrBytes : String(contentStrOrBytes),
+          message: message || `${cleanPath} admin panelinden güncellendi`,
+          expectedSha: targetSha || ''
+        })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) {
+        throw new Error(j.error || `Sunucu yazma hatası (${res.status})`);
+      }
+      if (j.content && j.content.sha) cacheFileSha(cleanPath, j.content.sha);
+      return j;
+    }
+    const { repoOwner, repoName, branch, pat } = activeSession;
     const existing = await githubGetFile(cleanPath);
 
     // Optimistic Concurrency Locking: Uzak depodaki dosya sürümü ile tarayıcıdaki taban sürümü karşılaştırılır
@@ -601,10 +723,27 @@
 
   async function githubListFileCommits(path = 'data/anime.json', perPage = 20) {
     resetIdleTimer();
+    const cleanPath = String(path).replace(/^\/+/, '');
+    if (activeSession && activeSession.mode === 'server') {
+      const slug = pathToDatasetSlug(cleanPath);
+      if (!slug) return [];
+      const res = await fetch(API_BASE + 'admin/revisions/' + encodeURIComponent(slug), {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) throw new Error(j.error || 'Sürüm geçmişi okunamadı.');
+      return (j.revisions || []).map(r => ({
+        sha: String(r.id),
+        commit: {
+          message: r.message || `${slug} güncellendi`,
+          author: { name: r.author || 'admin', date: r.created_at }
+        }
+      }));
+    }
     const repoOwner = (activeSession && activeSession.repoOwner) || 'tempestian';
     const repoName = (activeSession && activeSession.repoName) || 'tempestian.github.io';
     const pat = activeSession && activeSession.pat;
-    const cleanPath = String(path).replace(/^\/+/, '');
     const url = `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/commits?path=${encodeURIComponent(cleanPath)}&per_page=${Number(perPage) || 20}`;
     const headers = { Accept: 'application/vnd.github+json' };
     if (pat) headers.Authorization = `Bearer ${pat}`;
@@ -618,10 +757,21 @@
 
   async function githubGetFileAtRef(path = 'data/anime.json', ref = 'main') {
     resetIdleTimer();
+    const cleanPath = String(path).replace(/^\/+/, '');
+    if (activeSession && activeSession.mode === 'server') {
+      const slug = pathToDatasetSlug(cleanPath);
+      if (!slug) throw new Error('Geçersiz veri kümesi.');
+      const res = await fetch(API_BASE + 'admin/revisions/' + encodeURIComponent(slug) + '/' + encodeURIComponent(ref), {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok || !j.revision) throw new Error(j.error || 'Sürüm içeriği okunamadı.');
+      return j.revision.payload;
+    }
     const repoOwner = (activeSession && activeSession.repoOwner) || 'tempestian';
     const repoName = (activeSession && activeSession.repoName) || 'tempestian.github.io';
     const pat = activeSession && activeSession.pat;
-    const cleanPath = String(path).replace(/^\/+/, '');
     const url = `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/contents/${cleanPath}?ref=${encodeURIComponent(ref)}`;
     const headers = { Accept: 'application/vnd.github.v3.raw' };
     if (pat) headers.Authorization = `Bearer ${pat}`;
@@ -635,9 +785,22 @@
 
   async function githubTriggerWorkflow(workflowFile = 'sync-anilist.yml', inputs = { sync_mode: 'hybrid' }) {
     if (!activeSession || !activeSession.pat) {
-      throw new Error('GitHub Actions tetiklemek için yetkilendirilmiş oturum gereklidir.');
+      throw new Error('Senkron tetiklemek için yetkilendirilmiş oturum gereklidir.');
     }
     resetIdleTimer();
+    if (activeSession.mode === 'server') {
+      if (String(workflowFile).includes('steam')) {
+        const res = await fetch(API_BASE + 'admin/sync/steam', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'X-CSRF-Token': serverCsrfToken }
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) throw new Error(j.error || 'Steam senkronizasyonu başarısız.');
+        return true;
+      }
+      throw new Error('Bu iş akışı GitHub Actions üzerinde çalışır; Steam senkronu ise sunucudan anlık tetiklenebilir.');
+    }
     const { repoOwner, repoName, branch, pat } = activeSession;
     const url = `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`;
     const res = await fetch(url, {
@@ -713,6 +876,7 @@
   function getSessionInfo() {
     if (!activeSession) return null;
     return {
+      mode: activeSession.mode || 'github',
       username: activeSession.username,
       repoOwner: activeSession.repoOwner,
       repoName: activeSession.repoName,
@@ -759,6 +923,11 @@
     fetchRemoteVault,
     verifyGithubWriteAccess,
     unlockWithPat,
+    unlockWithServer,
+    checkServerSession,
+    isServerMode,
+    getCsrfToken,
+    API_BASE,
     unlockWithSavedToken,
     unlockWithDeviceTOTP: unlockWithSavedToken,
     unlockWithVault,

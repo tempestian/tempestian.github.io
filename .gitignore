@@ -1,1 +1,7 @@
-.court/
+.DS_Store
+node_modules/
+vault-dist/
+app/config.php
+app/.installed
+app/cache/
+*.log

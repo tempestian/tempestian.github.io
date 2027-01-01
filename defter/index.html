@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d14">
+<title>Ziyaretçi Defteri · Tempestian</title>
+<meta name="description" content="Tempestian.com ziyaretçi defteri — selam bırak, not düş veya anime/film öner!">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<script src="../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../assets/css/style.css?v=4.4">
+<link rel="stylesheet" href="../assets/css/dynamic.css?v=1.0">
+</head>
+<body data-root="../" data-section="guestbook">
+<header class="bar on">
+  <div class="bar-in">
+    <div class="bar-left">
+      <a class="nav-brand" href="../" id="barTitle">Tempestian</a>
+      <nav class="top-nav" aria-label="Ana gezinme">
+        <a class="nav-link" href="../anime/">Anime</a>
+        <a class="nav-link" href="../film/">Film</a>
+        <a class="nav-link" href="../dizi/">Dizi</a>
+        <a class="nav-link" href="../kitap/">Kitap</a>
+        <a class="nav-link" href="../manga/">Manga</a>
+        <a class="nav-link" href="../yazilar/">Yazılar</a>
+        <a class="nav-link is-active" href="./">Defter</a>
+      </nav>
+    </div>
+    <div class="bar-actions">
+      <button class="btn" id="theme" type="button" data-icon="theme" aria-label="Tema"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:1.5rem;">
+  <section class="dyn-hero">
+    <div>
+      <h1>Ziyaretçi Defteri</h1>
+      <p>Uğradıysan bir selam bırak, anime/film öner veya site hakkında düşünceni yaz.</p>
+    </div>
+    <div class="dyn-reactions" id="gbReactions" style="margin:0;padding:0;border:0;"></div>
+  </section>
+
+  <section class="dyn-panel">
+    <form class="dyn-form" id="gbForm">
+      <input type="text" name="website_hp" class="dyn-hp" tabindex="-1" autocomplete="off">
+      <div class="dyn-form-row">
+        <input type="text" id="gbName" class="dyn-input" placeholder="Adın veya takma adın" maxlength="60" required>
+        <input type="url" id="gbUrl" class="dyn-input" placeholder="Web siten veya profil linkin (opsiyonel)" maxlength="200">
+      </div>
+      <textarea id="gbContent" class="dyn-textarea" placeholder="Mesajını buraya yaz…" maxlength="1200" required></textarea>
+      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <button type="submit" class="dyn-btn" id="gbSubmit">Deftere İmzala ✍️</button>
+        <span id="gbStatus" class="dyn-status" hidden></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="dyn-panel">
+    <h2 style="margin:0 0 0.85rem;font-family:var(--font-display);">Son Mesajlar</h2>
+    <div class="dyn-comment-list" id="gbList"><p class="note">Mesajlar yükleniyor…</p></div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span>Tempestian · Ziyaretçi Defteri</span>
+    </div>
+    <ul class="footer-links" id="links" aria-label="Bağlantılar"></ul>
+  </footer>
+</main>
+
+<script src="../assets/js/common.js?v=4.6"></script>
+<script src="../assets/js/guestbook.js?v=1.0"></script>
+<script src="../assets/js/dynamic.js?v=1.0"></script>
+</body>
+</html>

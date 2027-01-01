@@ -888,6 +888,22 @@
 
   async function initAuthGate() {
     showAuthAlert('');
+    const serverStatus = await AdminSecurity.checkServerSession();
+    if (serverStatus.available && serverStatus.authenticated && serverStatus.sessionInfo) {
+      onSessionUnlocked(serverStatus.sessionInfo);
+      return;
+    }
+
+    const serverBox = $('#serverLoginBox');
+    if (serverStatus.available && serverStatus.configured && serverBox) {
+      serverBox.hidden = false;
+      $('#deviceReadyBox').hidden = true;
+      $('#tokenEntryBox').hidden = true;
+      setTimeout(() => { const inp = $('#serverPasswordInput'); if (inp) inp.focus(); }, 60);
+      return;
+    }
+
+    if (serverBox) serverBox.hidden = true;
     const devMeta = AdminSecurity.getDeviceVaultMeta();
 
     if (devMeta) {
@@ -11316,12 +11332,19 @@
     if ($('#acpBranchLabel')) $('#acpBranchLabel').textContent = sessionInfo.branch || 'main';
 
     const modeLbl = $('#syncModeLabel');
-    if (sessionInfo.hasToken) {
+    const studioBtn = $('#dynamicStudioBtn');
+    if (sessionInfo.mode === 'server') {
+      modeLbl.textContent = 'PHP 8.2 + MySQL Canlı Bağlı';
+      modeLbl.classList.add('online');
+      if (studioBtn) studioBtn.hidden = false;
+    } else if (sessionInfo.hasToken) {
       modeLbl.textContent = `GitHub API Bağlı (${sessionInfo.repoOwner}/${sessionInfo.repoName})`;
       modeLbl.classList.add('online');
+      if (studioBtn) studioBtn.hidden = true;
     } else {
       modeLbl.textContent = 'Salt Okunur / PAT Eksik';
       modeLbl.classList.remove('online');
+      if (studioBtn) studioBtn.hidden = true;
     }
 
     $('#secRepoOwner').value = sessionInfo.repoOwner || 'tempestian';
@@ -11346,6 +11369,7 @@
     $('#authGate').hidden = false;
     $('#lockBtn').hidden = true;
     $('#sessionBadge').hidden = true;
+    if ($('#dynamicStudioBtn')) $('#dynamicStudioBtn').hidden = true;
     const loginInput = $('#loginPatInput');
     if (loginInput) loginInput.value = '';
     state.verifiedSetupContext = null;
@@ -11380,6 +11404,37 @@
     showManualBtn.onclick = () => {
       showAuthAlert('');
       $('#deviceReadyBox').hidden = true;
+      $('#tokenEntryBox').hidden = false;
+      setTimeout(() => { const inp = $('#loginPatInput'); if (inp) inp.focus(); }, 50);
+    };
+  }
+
+  const formServerLogin = $('#formServerLogin');
+  if (formServerLogin) {
+    formServerLogin.onsubmit = async e => {
+      e.preventDefault();
+      showAuthAlert('');
+      const u = ($('#serverUsernameInput') && $('#serverUsernameInput').value.trim()) || 'tempestian';
+      const p = ($('#serverPasswordInput') && $('#serverPasswordInput').value) || '';
+      const btn = $('#serverLoginSubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Doğrulanıyor...'; }
+      try {
+        const info = await AdminSecurity.unlockWithServer(u, p);
+        toast('Sunucu oturumu açıldı. Hoş geldiniz!');
+        onSessionUnlocked(info);
+      } catch (err) {
+        showAuthAlert(err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Sunucuya Giriş Yap'; }
+      }
+    };
+  }
+
+  const switchToGithubBtn = $('#switchToGithubBtn');
+  if (switchToGithubBtn) {
+    switchToGithubBtn.onclick = () => {
+      showAuthAlert('');
+      if ($('#serverLoginBox')) $('#serverLoginBox').hidden = true;
       $('#tokenEntryBox').hidden = false;
       setTimeout(() => { const inp = $('#loginPatInput'); if (inp) inp.focus(); }, 50);
     };

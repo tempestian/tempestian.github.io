@@ -1,0 +1,93 @@
+# ============================================================================
+# TEMPESTIAN.COM — Netlen cPanel Otomatik FTPS Deploy İş Akışı
+# main dalına her push yapıldığında PHP 8.2 sözdizimi ve JS doğrulaması geçerse
+# dosyaları otomatik olarak Netlen public_html dizinine yükler.
+# Sunucudaki app/config.php ve app/.installed dosyalarına ASLA dokunmaz.
+# ============================================================================
+name: Netlen Otomatik Deploy (FTPS)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - '.agents/**'
+      - '.court/**'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-netlen
+  cancel-in-progress: false
+
+jobs:
+  verify-and-deploy:
+    name: PHP 8.2 Doğrulama & Netlen FTPS Yükleme
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Depoyu Klonla
+        uses: actions/checkout@v4
+
+      - name: PHP 8.2 Kurulumu ve Sözdizimi Kontrolü
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: none
+
+      - name: Tüm PHP Dosyalarını Denetle (php -l)
+        run: |
+          find . -maxdepth 3 -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Node.js 22 Kurulumu ve Veri/JS Kontrolü
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Veri ve JS Sözdizimi Doğrulaması
+        run: |
+          node scripts/validate-data.mjs
+          shopt -s nullglob
+          for f in assets/js/*.js assets/js/flappy-rimuru/*.js; do
+            [ -f "$f" ] && node --check "$f"
+          done
+
+      - name: Netlen FTPS Bilgileri Kontrolü
+        id: check_secrets
+        env:
+          FTP_SERVER: ${{ secrets.NETLEN_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.NETLEN_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.NETLEN_FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::NETLEN_FTP_* GitHub Secrets henüz tanımlanmadığı için FTPS yükleme adımı atlandı."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Netlen public_html Dizinine FTPS ile Yayınla
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.NETLEN_FTP_SERVER }}
+          username: ${{ secrets.NETLEN_FTP_USERNAME }}
+          password: ${{ secrets.NETLEN_FTP_PASSWORD }}
+          port: ${{ secrets.NETLEN_FTP_PORT || '21' }}
+          protocol: ftps
+          server-dir: /public_html/
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .agents/**
+            .court/**
+            scripts/**
+            vault-dist/**
+            AGENTS.md
+            CNAME
+            .nojekyll
+            app/config.php
+            app/.installed
+            app/cache/**

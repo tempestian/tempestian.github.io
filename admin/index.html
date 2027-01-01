@@ -23,6 +23,7 @@
       <span class="admin-badge" id="sessionBadge" hidden>Kilitli</span>
     </div>
     <div class="admin-bar-actions">
+      <button class="btn-subtle" id="dynamicStudioBtn" type="button" hidden style="padding:0.45rem 0.85rem;font-size:0.84rem;">⚡ Dinamik Stüdyo</button>
       <button class="btn" id="lockBtn" type="button" title="Oturumu Kilitle" aria-label="Oturumu Kilitle" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       </button>
@@ -42,13 +43,35 @@
       <div>
         <span class="auth-eyebrow">YÖNETİM PANELİ</span>
         <h1>Yönetici Girişi</h1>
-        <p class="sub" id="authSubtitle">GitHub Fine-Grained Token (PAT) ile giriş yapın.</p>
+        <p class="sub" id="authSubtitle">Netlen PHP + MySQL yönetici hesabınızla veya yedek GitHub Token ile giriş yapın.</p>
       </div>
     </div>
 
     <p id="authAlert" class="auth-alert" hidden></p>
 
     <div class="auth-pane">
+      <div id="serverLoginBox" class="auth-box" hidden>
+        <div class="status-banner ok" style="margin-bottom:1rem;">
+          <span><b>PHP 8.2 + MySQL</b> dinamik sunucu bağlantısı aktif. Değişiklikler anında veritabanına kaydedilir.</span>
+        </div>
+        <form id="formServerLogin" autocomplete="on">
+          <div class="field-row">
+            <label class="field">
+              <span>Kullanıcı Adı</span>
+              <input type="text" id="serverUsernameInput" class="inp" value="tempestian" autocomplete="username" required>
+            </label>
+            <label class="field">
+              <span>Yönetici Parolası</span>
+              <input type="password" id="serverPasswordInput" class="inp" placeholder="••••••••" autocomplete="current-password" required>
+            </label>
+          </div>
+          <div class="form-actions" style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+            <button type="submit" class="btn-primary" id="serverLoginSubmitBtn">Sunucuya Giriş Yap</button>
+            <button type="button" class="btn-subtle" id="switchToGithubBtn">GitHub Token ile Giriş (Yedek)</button>
+          </div>
+        </form>
+      </div>
+
       <div id="deviceReadyBox" class="auth-box" hidden>
         <div class="status-banner ok" id="deviceStatusBanner"></div>
         <p class="help-txt" style="margin-top:0.75rem;">Kayıtlı GitHub Token hazır. Tek tıklamayla paneli açabilir veya farklı bir token ile giriş yapabilirsiniz.</p>
@@ -96,8 +119,9 @@
 
 <script src="../assets/js/common.js?v=4.3"></script>
 <script src="../assets/js/qr.js"></script>
-<script src="../assets/js/admin-security.js"></script>
-<script src="../assets/js/admin.js"></script>
+<script src="../assets/js/admin-security.js?v=2.0"></script>
+<script src="../assets/js/admin.js?v=2.0"></script>
 <script src="../assets/js/admin-instagram.js"></script>
+<script src="../assets/js/admin-dynamic.js?v=1.0"></script>
 </body>
 </html>

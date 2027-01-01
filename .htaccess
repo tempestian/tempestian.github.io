@@ -1,0 +1,62 @@
+# ============================================================================
+# TEMPESTIAN.COM — Netlen LiteSpeed / Apache Dinamik Yapılandırma
+# ============================================================================
+Options -Indexes -MultiViews
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. HTTPS ve non-www yönlendirmesi (sadece üretim alan adında)
+  RewriteCond %{HTTP_HOST} ^www\.tempestian\.com$ [NC]
+  RewriteRule ^(.*)$ https://tempestian.com/$1 [R=301,L]
+
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{HTTP_HOST} ^tempestian\.com$ [NC]
+  RewriteRule ^(.*)$ https://tempestian.com/$1 [R=301,L]
+
+  # 2. Hassas dizin ve dosyalara doğrudan HTTP erişimini engelle
+  RewriteRule ^(?:\.git|\.github|\.agents|\.court|app|sql|scripts|cron|vault-dist)(?:/|$) - [F,L]
+  RewriteRule ^(?:\.env|\.gitignore|\.nojekyll|AGENTS\.md|CNAME|composer\.(?:json|lock))$ - [F,L]
+
+  # 3. Dinamik Veri Katmanı: /data/<slug>.json -> PHP/MySQL API (otomatik JSON fallback'li)
+  RewriteRule ^data/([a-z0-9-]+)\.json$ api/index.php?_route=data/$1 [QSA,L]
+
+  # 4. REST API Yönlendirmesi: /api/<endpoint> -> api/index.php
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^api/(.*)$ api/index.php?_route=$1 [QSA,L]
+
+  # 5. Yazılar (Blog) temiz URL desteği: /yazilar/<slug>
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^yazilar/([a-z0-9-]+)/?$ yazilar/index.html [QSA,L]
+</IfModule>
+
+# Güvenlik Başlıkları
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Sıkıştırma (Gzip / Brotli)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Statik Varlık Önbellekleme (JSON ve PHP hariç)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType application/json "access plus 0 seconds"
+</IfModule>

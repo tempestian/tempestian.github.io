@@ -265,9 +265,6 @@ function validateConfigJsonFiles() {
     }
   }
 
-  const manifestFile = path.join(DATA_DIR, 'mobile-api-manifest.json');
-  loadJsonSafe(manifestFile);
-
   const overridesFile = path.join(DATA_DIR, 'overrides.json');
   loadJsonSafe(overridesFile);
 }
@@ -286,7 +283,9 @@ function validateCoreHtmlFiles() {
     'manga/index.html',
     'projeler/index.html',
     'istatistik/index.html',
-    'zaman-tuneli/index.html'
+    'zaman-tuneli/index.html',
+    'yazilar/index.html',
+    'defter/index.html'
   ];
 
   for (const page of corePages) {

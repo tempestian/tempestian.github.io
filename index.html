@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=4.4">
+<link rel="stylesheet" href="assets/css/dynamic.css?v=1.0">
 <script type="speculationrules">
 {
   "prerender": [
@@ -45,7 +46,9 @@
         "/istatistik/",
         "/kitap/ozel/",
         "/tensura-izleme-sirasi/",
-        "/flappy-rimuru/"
+        "/flappy-rimuru/",
+        "/yazilar/",
+        "/defter/"
       ],
       "eagerness": "immediate"
     },
@@ -73,6 +76,8 @@
         <a class="nav-link" href="dizi/" data-nav="series">Dizi</a>
         <a class="nav-link" href="kitap/" data-nav="book">Kitap</a>
         <a class="nav-link" href="manga/" data-nav="manga">Manga</a>
+        <a class="nav-link" href="yazilar/" data-nav="posts">Yazılar</a>
+        <a class="nav-link" href="defter/" data-nav="guestbook">Defter</a>
         <a class="nav-link" href="rehber/" data-nav="guide">Rehber</a>
       </nav>
     </div>
@@ -253,6 +258,20 @@
       </div>
       <span class="mini-hub-arrow" aria-hidden="true">›</span>
     </a>
+    <a class="mini-hub-card" href="yazilar/">
+      <div class="mini-hub-info">
+        <span class="mini-hub-title">Yazılar &amp; İncelemeler</span>
+        <span class="mini-hub-sub">Blog yazıları, incelemeler ve notlar</span>
+      </div>
+      <span class="mini-hub-arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="mini-hub-card" href="defter/">
+      <div class="mini-hub-info">
+        <span class="mini-hub-title">Ziyaretçi Defteri</span>
+        <span class="mini-hub-sub">Selam bırak, anime veya film öner</span>
+      </div>
+      <span class="mini-hub-arrow" aria-hidden="true">›</span>
+    </a>
   </section>
 
   <ul class="custom-boxes" id="boxesBottom" hidden></ul>
@@ -268,5 +287,6 @@
   <noscript><p class="note">İçerikler için JavaScript gerekiyor.</p></noscript>
 </main>
 <script src="assets/js/common.js?v=4.6"></script>
+<script src="assets/js/dynamic.js?v=1.0"></script>
 </body>
 </html>
